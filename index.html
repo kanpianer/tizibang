@@ -1,0 +1,2015 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f4f6" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c1218" />
+<link rel="icon" href="data:," />
+<title>梯子榜 · 2026-12-15</title>
+<script id="hatch-space-target">
+(() => {
+const params = new URLSearchParams(location.hash.slice(1));
+const root = document.documentElement;
+const target = params.get("hatch_target");
+if (target === "tv" || target === "charm") root.dataset.hatchTarget = target;
+const widget = params.get("hatch_view") === "widget";
+root.dataset.hatchView = widget? "widget": "app";
+if (widget) {
+root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+root.dataset.hatchInstance = params.get("hatch_instance") || "";
+const sizes = ["small", "medium", "large", "watch", "watch_round"];
+root.dataset.hatchSize = sizes.includes(params.get("hatch_size"))? params.get("hatch_size"): "small";
+const style = document.createElement("style");
+style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent;}';
+document.head.prepend(style);
+}
+})();
+</script>
+<script>
+/* 主题选择在样式生效前恢复，避免刷新时先闪原主题再跳变。 */
+(function(){
+var themes=["default","natural","mono","medieval","notion","terracotta","wabi","karesansui"];
+var saved="default";
+try{saved=localStorage.getItem("tizibang-theme")||"default";}catch(e){}
+document.documentElement.dataset.theme=themes.indexOf(saved)>=0?saved:"default";
+})();
+</script>
+<style>
+:root{
+color-scheme:light dark;
+--bg:#f2f4f6;--surface:#fff;--surface2:#eef2f5;--head-bg:#e4ebf1;--head-ink:#1a2632;--head-muted:#4a5d6f;--ink:#141c24;--muted:#526475;--placeholder:#74879a;
+--line:#e7edf2;--line-strong:#dde5ec;
+--green:#14713a;--green-soft:#e2f3e7;--amber:#9a4a08;--amber-soft:#fdf0dc;
+--red:#b42318;--red-soft:#fbe9e7;
+--shadow:0 1px 2px rgba(20,28,36,.04),0 12px 28px -24px rgba(20,28,36,.28);
+--glass-bg:rgba(255,255,255,.55);--glass-border:rgba(255,255,255,.65);
+--glass-highlight:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(20,28,36,.04);
+--glass-shadow:0 8px 32px -12px rgba(20,28,36,.25),0 2px 8px rgba(20,28,36,.06);
+--glass-active:rgba(20,28,36,.82);--glass-hover:rgba(255,255,255,.55);
+--to-top-face:#f9fafb;--to-top-face-hover:#ffffff;
+--link:#1e5a96;--link-hover:#144670;--link-head:#245a8a;--link-head-hover:#173f63;
+/* 背景字与悬浮按钮共用一套尺寸：背景字顶边在页面顶部下方 10px
+（加安全区），行高为 1，字盒高即字号，水平中心线在顶边下方
+半个字高处。切换部件高 54px（选项 44px + 上下内边距 8px +
+上下边框 2px），顶边定在背景字中心线往上 27px（半个部件高）
+处，两者水平中心线重合，字号变化时始终对齐。
+内容区上内边距仍按原三分之一字高算，部件上移时下方内容不跟着动。 */
+--title-size:clamp(58px,26.5vw,112px);
+--title-content-offset:calc(var(--title-size)/3);
+--toc-top:calc(10px + env(safe-area-inset-top,0px) + var(--title-size)/2 - 27px);
+}
+@media (prefers-color-scheme:dark){
+:root{
+--bg:#0c1218;--surface:#131e29;--surface2:#1a2836;--head-bg:#c9d4df;--head-ink:#1a2632;--head-muted:#425568;--ink:#edf3f8;--muted:#a9bccb;--placeholder:#6f879c;
+--line:#1b2938;--line-strong:#223446;
+--green:#4ade80;--green-soft:#14301f;--amber:#fbbf24;--amber-soft:#3a2c10;
+--red:#f87171;--red-soft:#3d1a1a;--shadow:none;
+--glass-bg:rgba(19,30,41,.52);--glass-border:rgba(237,243,248,.14);
+--glass-highlight:inset 0 1px 0 rgba(237,243,248,.16),inset 0 -1px 0 rgba(0,0,0,.25);
+--glass-shadow:0 8px 32px -12px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.3);
+--glass-active:rgba(237,243,248,.88);--glass-hover:rgba(237,243,248,.12);
+--to-top-face:#101821;--to-top-face-hover:#26313d;
+--link:#8abde6;--link-hover:#b3d4f2;--link-head:#245a8a;--link-head-hover:#173f63;
+}
+}
+*{box-sizing:border-box}
+html{
+scroll-behavior:auto;
+/* 切换落点：悬浮按钮顶边在 --toc-top（中心线与背景字中心线对齐），
+高 54px，底边下方留 24px 空距再到信息框顶部；按钮上移多少，
+落点同步上移多少，信息框与按钮的间距不变。
+只在这里设一处偏移，板块上不再叠加 scroll-margin，避免两处相加落点过低。 */
+scroll-padding-top:calc(var(--toc-top) + 78px);
+scroll-padding-bottom:104px;
+overflow-x:clip;
+/* 横向滑动只用来切换分类：禁止浏览器把横向 overscroll 当成
+历史前进/后退手势，否则右滑会退回上一个锚点、看起来像跳切。 */
+overscroll-behavior-x:none;
+}
+body{
+margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;overscroll-behavior-x:none;
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+font-size:15px;line-height:1.6;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+a{color:inherit}
+button,input{font:inherit}
+a,button,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.num,dl.metrics dd,.score .big,.row .rscore{font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance}
+p,.lede,.oneline,.why{text-wrap:pretty}
+.wrap{
+max-width:1040px;margin:0 auto;
+padding:calc(96px + var(--title-content-offset)) max(20px,env(safe-area-inset-right,0px)) 96px max(20px,env(safe-area-inset-left,0px));
+}
+[hidden]{display:none!important}
+.sr-only{
+position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+.skip-link{
+position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top,0px));
+left:max(12px,env(safe-area-inset-left,0px));
+min-height:44px;display:inline-flex;align-items:center;padding:0 16px;
+background:var(--ink);color:var(--bg);border-radius:999px;font-weight:700;text-decoration:none;
+transform:translateY(-180%);transition:transform .2s ease;
+}
+.skip-link:focus{transform:translateY(0)}
+
+/* 「梯子榜」背景字：固定在悬浮选项按钮后方、水平居中，
+只作装饰——不拦截点击、不被读屏朗读（aria-hidden）。
+字号随视口缩放，三字总宽始终小于内容区域宽（手机端内容宽为
+视口减 32px 内边距、桌面端上限 1000px），max-width 再兜底，
+不会溢出或造成横向滚动。颜色取墨色极低透明度：浅色模式淡深、
+深色模式淡浅，透过磨砂按钮只留一层淡淡的底纹，不抢按钮文字。
+层级在内容之下（.wrap 抬到 z-index:1），卡片滚上来会盖住它。
+垂直位置按字体高度算：行高为 1，元素高即字号，元素顶边在页面
+顶部下方 10px（加安全区），不被截断，位置、字号、颜色都不动。
+对齐靠前方切换部件上移实现：部件高 54px，顶边定在字盒中心线
+往上 27px 处（--toc-top），部件的水平中心线与字盒的水平中心线
+重合，字在部件上方与下方露出的高度相等。内容区保持原位，
+不随部件上移；切换落点按 --toc-top 同步，信息框与部件间距不变。 */
+.toc-bg-title{
+position:fixed;z-index:0;
+top:calc(10px + env(safe-area-inset-top,0px));left:50%;
+transform:translate(calc(-50% + .04em),0);
+max-width:min(calc(100vw - 40px),1000px);overflow:hidden;
+font-size:var(--title-size);line-height:1;font-weight:800;letter-spacing:.08em;
+white-space:nowrap;color:color-mix(in srgb,var(--ink) 9%,transparent);
+pointer-events:none;user-select:none;-webkit-user-select:none;
+}
+@media (max-width:760px){.toc-bg-title{max-width:calc(100vw - 32px)}}
+.wrap{position:relative;z-index:1}
+
+/* 悬浮导航：三按钮，半透明磨砂玻璃，滚动始终可见 */
+nav.toc{
+position:fixed;z-index:30;
+top:var(--toc-top);left:50%;transform:translateX(-50%);
+display:flex;gap:2px;padding:4px;
+max-width:calc(100vw - 20px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
+background:color-mix(in srgb,var(--surface) 88%,transparent);
+border:1px solid var(--glass-border);border-radius:999px;
+box-shadow:var(--glass-highlight),var(--glass-shadow);
+}
+@supports ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){
+nav.toc{
+background:var(--glass-bg);
+backdrop-filter:blur(20px) saturate(180%);
+-webkit-backdrop-filter:blur(20px) saturate(180%);
+}
+}
+/* 选中态底色是一个真实滑块（.toc-thumb），在三个选项之间滑行，
+不随每个按钮各自跳切。滑块位置和宽度由 JS 量着目标选项设，
+过渡带一点回弹收尾，像真实物体滑过去停住；距离越远滑得越久
+（--thumb-dur 由 JS 按距离设）。文字颜色延迟到滑块大致到站
+再变（--thumb-delay），免得白底还没到、字先变色看不清。
+JS 没跑起来时没有 .has-thumb，仍是原来的按钮自带底色。 */
+nav.toc{--thumb-dur:420ms;--thumb-delay:0ms}
+.toc-thumb{
+position:absolute;top:4px;bottom:4px;left:0;width:0;z-index:0;
+border-radius:999px;background:var(--glass-active);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+opacity:0;pointer-events:none;will-change:transform,width;
+transition:transform var(--thumb-dur) cubic-bezier(.32,1.18,.48,1),
+width var(--thumb-dur) cubic-bezier(.32,1.18,.48,1),opacity .18s ease;
+}
+nav.toc.has-thumb .toc-thumb{opacity:1}
+nav.toc.no-anim .toc-thumb{transition:none}
+nav.toc a{
+position:relative;z-index:1;
+min-height:44px;display:inline-flex;align-items:center;justify-content:center;
+border-radius:999px;padding:0 16px;font-size:14px;font-weight:680;color:var(--muted);
+white-space:nowrap;text-decoration:none;
+transition:color .2s ease var(--thumb-delay),opacity .18s ease,transform .18s ease;
+}
+nav.toc a.active{background:var(--glass-active);color:var(--bg);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+nav.toc.has-thumb a.active{background:transparent;box-shadow:none}
+nav.toc a:active{transform:scale(.97)}
+@media (hover:hover){
+nav.toc:not(.has-thumb) a:hover{background:var(--glass-hover)}
+nav.toc a:hover{color:var(--ink)}
+nav.toc a.active:hover{background:var(--glass-active);color:var(--bg);opacity:.92}
+nav.toc.has-thumb a.active:hover{background:transparent;opacity:1}
+}
+@media (max-width:440px){nav.toc a{padding:0 10px;font-size:13px}}
+@media (max-width:360px){nav.toc a{padding:0 8px;font-size:12px}}
+
+/* 首屏结论 */
+header.top{padding:8px 2px 14px}
+header.top .date{font-size:13px;color:var(--muted);font-weight:650;margin:0}
+.verdicts{
+display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:34px;
+}
+.verdict{min-width:0;padding:20px;background:var(--surface);border-radius:20px}
+.verdict .label{font-size:13px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.verdict .name{font-size:25px;font-weight:760;margin-top:7px;line-height:1.25;overflow-wrap:anywhere}
+.verdict .why{font-size:13px;color:var(--muted);margin-top:5px}
+
+/* 搜索与筛选：每个板块一份过滤部件，放在该板块机场卡片正上方；
+三个搜索框都是全局搜索，共用同一搜索词，排序状态各板块各自保留（见脚本）。 */
+.toolbar{margin:0 0 16px}
+.search{
+display:flex;align-items:center;gap:10px;min-height:56px;
+background:var(--surface);border:0;border-radius:16px;padding:0 16px;
+box-shadow:var(--shadow);
+}
+.search:focus-within{box-shadow:0 0 0 2px #2f81f7}
+.search svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.search input{
+flex:1;min-width:0;min-height:44px;border:0;background:transparent;color:var(--ink);
+font-size:16px;padding:10px 0;outline:none;
+}
+.search input::placeholder{color:var(--placeholder);opacity:1}
+/* 只用自带的清除 X，不用浏览器在 type=search 上叠加的原生清除按钮，免得出现两个 X */
+.search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{
+-webkit-appearance:none;appearance:none;display:none;
+}
+/* 清除 X：只在有输入内容时出现（hidden 控制）。按钮在搜索框内占位排布，
+输入框随之收窄，文字不会被图标遮住；44px 点按区域，负外边距让图标贴近右缘。 */
+.search-clear{
+flex:none;width:44px;height:44px;margin:0 -10px 0 0;padding:0;border:0;border-radius:999px;
+display:inline-flex;align-items:center;justify-content:center;
+background:transparent;color:var(--muted);
+transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.search-clear svg{width:18px;height:18px}
+.search-clear:active{transform:scale(.94)}
+@media (hover:hover){.search-clear:hover{background:var(--surface2);color:var(--ink)}}
+/* 测试项排序行：单行横向滑动，不换行；overscroll 锁在本行内，
+横滑只滚按钮行，不连带页面横向滚动（分类滑动手势另在 JS 里排除本行）。
+上下留 4px 内边距给焦点描边，负外边距抵掉，视觉位置与原来一致。 */
+.chips{
+display:flex;gap:8px;margin:8px -2px 0;padding:4px 2px;flex-wrap:nowrap;align-items:center;
+overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.chips::-webkit-scrollbar{display:none}
+/* 圆角、内边距与高度以机场卡片访问按钮为准（999px / 0 13px / 38px），
+选中与未选中一致；高度相同，药丸圆角的实际半径才相同。 */
+.chip{
+flex:none;display:inline-flex;align-items:center;gap:6px;
+min-height:38px;border:0;background:var(--surface);color:var(--muted);
+border-radius:999px;padding:0 13px;font-size:14px;font-weight:680;white-space:nowrap;
+transition:opacity .18s ease,transform .18s ease;
+}
+/* 方向箭头只出现在当前选中的测试项上：↓ 从高到低，↑ 从低到高 */
+.chip .sort-arrow{display:none;font-size:13px;line-height:1}
+.chip.active .sort-arrow{display:inline}
+.chip.active{background:var(--ink);color:var(--bg)}
+.chip:active{transform:scale(.97)}
+@media (hover:hover){
+.chip:hover{background:var(--surface2);color:var(--ink)}
+.chip.active:hover{color:var(--bg);opacity:.9}
+}
+
+
+/* 板块 */
+section.panel{scroll-margin-top:0;margin-bottom:52px}
+/* 切换选项：直接定位到对应板块，只带一点轻微淡入，不滑动页面。
+淡入不带位移，免得信息框与上方按钮的 24px 空距在过渡中漂移。 */
+@keyframes panel-enter{
+from{opacity:.4}
+to{opacity:1}
+}
+section.panel.panel-enter{animation:panel-enter .22s cubic-bezier(.22,.61,.36,1)}
+section.panel:focus{outline:none}
+section.panel:focus-visible{outline:3px solid var(--ink);outline-offset:6px;border-radius:8px}
+.panel-head{background:var(--head-bg);color:var(--head-ink);border-radius:20px;padding:22px 24px;margin:0 0 20px}
+.panel-head h2{font-size:24px;line-height:1.3;margin:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;color:var(--head-ink)}
+.panel-head h2 .src{font-size:13px;color:var(--head-muted);font-weight:650}
+/* 官网超链接：低调蓝色 + 细下划线，看得出可点又不刺眼；
+信息框是浅底（深色模式下也是浅底）用深蓝，页面底上随深浅模式换色。
+负外边距扩点击区，不撑动排版。 */
+body a.ext-link{
+color:var(--link);text-decoration:underline;text-decoration-thickness:1px;
+text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);
+padding:6px 2px;margin:-6px -2px;border-radius:4px;
+transition:color .18s ease,text-decoration-color .18s ease;
+}
+.panel-head a.ext-link{color:var(--link-head)}
+@media (hover:hover){
+body a.ext-link:hover{color:var(--link-hover);text-decoration-color:currentColor}
+body .panel-head a.ext-link:hover{color:var(--link-head-hover)}
+}
+body a.ext-link:active{opacity:.75}
+.panel-head .lede{color:var(--head-muted);font-size:14px;margin:8px 0 0;max-width:72ch}
+/* 翻墙中心与测机场信息卡：标题单独一行，来源文字换到下一行，
+右上角「测我的机场」按钮与标题同行排布（flex 两端对齐），
+按钮不挤压标题，窄屏下也不重叠。按钮样式与机场卡片的
+访问按钮一致（同用 --glass-active / --bg 药丸底），圆角、
+内边距与高度也以访问按钮为准（999px / 0 13px / 38px）。 */
+.panel-head-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panel-head-top h2{flex:1 1 auto;min-width:0}
+.panel-head .src-line{font-size:13px;color:var(--head-muted);font-weight:650;margin:6px 0 0}
+.test-airport-btn{
+flex:none;min-height:38px;padding:0 13px;border:0;border-radius:999px;
+display:inline-flex;align-items:center;justify-content:center;gap:4px;
+font-size:14px;font-weight:720;line-height:1;text-decoration:none;white-space:nowrap;
+background:var(--glass-active);color:var(--bg);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+transition:opacity .18s ease,transform .18s ease;
+}
+.test-airport-btn svg{width:13px;height:13px;flex:none}
+a.test-airport-btn:active{transform:scale(.96)}
+@media (hover:hover){a.test-airport-btn:hover{opacity:.92}}
+@media (max-width:760px){.panel-head{padding:18px;margin-bottom:16px;border-radius:18px}}
+.subhead{font-size:14px;font-weight:740;margin:0 2px 12px;color:var(--muted)}
+.empty{
+background:var(--surface);border:0;border-radius:16px;
+padding:24px;text-align:center;color:var(--muted);font-size:14px;
+}
+.empty p{margin:0}
+.clear-filter{
+min-height:44px;margin-top:14px;padding:0 18px;border:0;border-radius:999px;
+background:var(--ink);color:var(--bg);font-weight:700;transition:opacity .18s ease,transform .18s ease;
+}
+.clear-filter:active{transform:scale(.97)}
+@media (hover:hover){.clear-filter:hover{opacity:.88}}
+
+/* 全局搜索结果：输入搜索词后出现在当前搜索框下方，
+翻墙中心、测机场、稳定之选三组同时显示，每组标明匹配数量，
+无匹配的组明确写无匹配；同名机场在不同组各保留一张卡片。 */
+.global-results{margin:0 0 8px}
+.global-group{margin:0 0 36px}
+.global-group:focus{outline:none}
+.global-group-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 2px 12px}
+.global-group-head h3{font-size:19px;line-height:1.3;margin:0}
+.global-group-head .gcount{font-size:13px;color:var(--muted);font-weight:650}
+.global-empty{padding:18px 24px}
+
+/* 机场卡片 */
+.cards{display:grid;gap:18px}
+.card{
+background:var(--surface);border:0;border-radius:20px;
+padding:24px;
+content-visibility:auto;contain-intrinsic-block-size:auto 360px;
+}
+.card-head{display:flex;align-items:flex-start;gap:12px}
+.rank{
+font-size:13px;font-weight:740;color:var(--muted);background:var(--surface2);
+border-radius:8px;padding:4px 8px;margin-top:2px;flex:none;
+}
+.card-head .who{flex:1;min-width:0}
+.card-head h3{margin:0;font-size:20px;line-height:1.3;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.airport-name{min-width:0;overflow-wrap:anywhere}
+.card-head .meta{font-size:12px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.score{margin-left:auto;text-align:right;flex:none}
+.score .big{font-size:38px;line-height:1;font-weight:800;letter-spacing:-.03em}
+.score .big small{font-size:13px;font-weight:680;color:var(--muted);letter-spacing:0}
+.score .basis{font-size:12px;color:var(--muted);margin-top:5px}
+.change{font-size:12px;font-weight:720;margin-top:2px}
+.change.up{color:var(--green)}.change.down{color:var(--red)}
+.tag{font-size:12px;font-weight:720;padding:2px 9px;border-radius:999px;line-height:1.5;white-space:nowrap}
+.tag.green{background:var(--green-soft);color:var(--green)}
+.tag.amber{background:var(--amber-soft);color:var(--amber)}
+.tag.red{background:var(--red-soft);color:var(--red)}
+.tag.grey{background:var(--surface2);color:var(--muted)}
+.oneline{margin:14px 0 0;font-size:15px;max-width:76ch}
+.oneline strong{font-weight:740}
+dl.metrics{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-flow:dense;gap:18px 20px;margin:20px 0 0}
+dl.metrics>div{padding-top:2px;min-width:0}
+dl.metrics>div.wide{grid-column:span 2}
+dl.metrics dt{font-size:12px;color:var(--muted);font-weight:680}
+dl.metrics dd{margin:3px 0 0;font-weight:700;overflow-wrap:anywhere}
+dl.metrics dd .sub{display:block;font-size:12px;font-weight:550;color:var(--muted);margin-top:2px}
+.na{color:var(--muted);font-weight:550}
+.bar{height:3px;border-radius:99px;background:var(--surface2);margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--green)}
+.bar i.mid{background:var(--amber)}.bar i.low{background:var(--red)}
+
+/* 紧凑行（单站证据 / 暂不入选） */
+.rows{background:var(--surface);border:0;border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-height:56px;padding:14px 18px}
+.row+.row{border-top:1px solid var(--line)}
+.row .rname{font-weight:740;min-width:0;overflow-wrap:anywhere}
+.row .rwhere{margin-left:auto;font-size:13px;color:var(--muted);text-align:right;min-width:0;overflow-wrap:anywhere}
+.row .rscore{font-weight:800;font-size:18px}
+.row .rscore small{font-size:12px;color:var(--muted);font-weight:650}
+
+/* 稳定之选 */
+.accumulating{background:var(--amber-soft);border-radius:16px;padding:16px 18px;font-size:14px;margin-bottom:20px}
+.accumulating strong{color:var(--amber)}
+
+.method{border-top:1px solid var(--line);padding:24px 2px 0;font-size:14px;color:var(--muted)}
+.method h2{font-size:20px;color:var(--ink);margin:0 0 20px}
+.method strong{color:var(--ink)}
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px}
+.method-group{min-width:0}
+.method-group h3{font-size:15px;line-height:1.4;color:var(--ink);margin:0 0 8px;font-weight:740}
+.method-group p{margin:0 0 8px}
+.method-group p:last-child{margin-bottom:0}
+.method-group ul{margin:0;padding-left:18px}
+.method-group li{margin:4px 0}
+.method-group li::marker{color:var(--muted)}
+.method-group a{color:var(--muted);text-underline-offset:3px}
+@media (hover:hover){.method-group a:hover{color:var(--ink)}}
+.weights{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
+.weights li{margin:0;background:var(--surface2);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.method-grid{grid-template-columns:1fr;gap:22px}}
+footer{color:var(--muted);font-size:13px;padding:24px 2px 0}
+footer a{color:var(--muted);text-underline-offset:3px}
+@media (hover:hover){footer a:hover{color:var(--ink)}}
+
+@media (max-width:760px){
+.wrap{padding:calc(88px + var(--title-content-offset)) max(16px,env(safe-area-inset-right,0px)) 88px max(16px,env(safe-area-inset-left,0px))}
+.verdicts{grid-template-columns:1fr}
+.verdict{padding:16px 18px}
+.verdict+.verdict{border:0}
+.verdict .name{font-size:23px}
+dl.metrics{grid-template-columns:1fr 1fr;gap:16px}
+.score .big{font-size:32px}
+.card{padding:18px 16px}
+.row .rwhere{flex-basis:100%;margin-left:0;text-align:left}
+}
+
+/* 回到顶部：与上方选项按钮同为磨砂玻璃，背景保持一致。
+原有那一圈边框本身就是进度条：边框环带直接分段变色，已读部分
+从正上方顶点开始顺时针变成白色，角度等于阅读进度，读到底整圈
+白色；未读部分保持原来的边框颜色。没有叠加层、没有内圈。
+实现上边框设为透明，环带颜色由按钮自己的背景层直接涂在边框
+区域：conic-gradient 已读角度涂白色、其余角度涂原边框色，
+中心面层只涂 padding-box。支持 background-clip:border-area 的
+浏览器把 conic 严格裁到边框环带，中心保持半透明磨砂；不支持的
+浏览器中心改用与磨砂压在页面底上同色的实色面，避免 conic 扇形
+透过半透明中心透出来，环带几何与颜色两种情况完全一致。
+浅色模式白色压在浅底上看不见，已读段改用深色，算法不变。 */
+.to-top{
+--progress:0deg;
+--progress-color:#141c24;
+position:fixed;z-index:20;
+right:calc(20px + env(safe-area-inset-right,0px));
+bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+width:48px;height:48px;border-radius:50%;
+display:flex;align-items:center;justify-content:center;
+background-image:linear-gradient(var(--to-top-face),var(--to-top-face)),conic-gradient(from 0deg,var(--progress-color) 0 var(--progress),var(--glass-border) var(--progress) 1turn);
+background-origin:padding-box,border-box;
+background-clip:padding-box,border-box;
+background-repeat:no-repeat;
+/* 按钮自带底色会透过半透明的未读边框段，把原边框色衬亮，必须清掉。 */
+background-color:transparent;
+color:var(--ink);
+border:2px solid transparent;
+/* 只留外投影，不用内高光：内高光会在边框内侧再描一条弧线。 */
+box-shadow:var(--glass-shadow);
+padding:0;opacity:1;visibility:visible;pointer-events:auto;transform:translate3d(0,0,0);
+transition:opacity .2s ease,transform .2s ease;
+}
+@media (prefers-color-scheme:dark){
+.to-top{--progress-color:#ffffff}
+}
+@supports ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){
+.to-top{
+backdrop-filter:blur(20px) saturate(180%);
+-webkit-backdrop-filter:blur(20px) saturate(180%);
+}
+}
+.to-top.visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+.to-top:active{transform:scale(.96)}
+@media (hover:hover){.to-top:hover{--to-top-face:var(--to-top-face-hover)}}
+@supports (background-clip:border-area){
+.to-top{--to-top-face:var(--glass-bg);background-clip:padding-box,border-area}
+@media (hover:hover){.to-top:hover{--to-top-face:var(--glass-hover)}}
+}
+.to-top .arrow-icon{width:20px;height:20px;display:block}
+@media (max-width:760px){.to-top{right:calc(16px + env(safe-area-inset-right,0px))}}
+html[data-hatch-view="widget"] .to-top{display:none}
+
+@media (prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+*,*::before,*::after{animation:none!important;transition:none!important}
+.skip-link{transform:translateY(-180%)}
+.skip-link:focus{transform:translateY(0)}
+.to-top{transform:none}
+}
+
+/* widget */
+.widget{display:none}
+html[data-hatch-view="widget"] .app{display:none}
+html[data-hatch-view="widget"] body{padding:0}
+html[data-hatch-view="widget"] .widget{
+display:flex;flex-direction:column;justify-content:center;gap:6px;
+height:100vh;height:100dvh;padding:16px 24px;color:var(--ink);
+font-variant-numeric:tabular-nums;
+}
+.widget .w-tag{font-size:11px;line-height:13px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.widget .w-big{font-size:30px;line-height:34px;font-weight:600;overflow-wrap:normal;word-break:keep-all}
+.widget .w-big .ok{color:var(--green)}
+.widget .w-line{font-size:14px;line-height:20px;color:var(--muted);overflow-wrap:anywhere}
+.widget .w-line b{color:var(--ink);font-weight:600}
+.widget .w-rows{display:none;flex-direction:column;gap:4px;margin-top:4px}
+html[data-hatch-size="medium"] .widget .w-rows,
+html[data-hatch-size="large"] .widget .w-rows{display:flex}
+html[data-hatch-size="large"] .widget .w-big{font-size:48px;line-height:52px}
+html[data-hatch-size="medium"] .widget .w-src{display:none}
+html[data-hatch-size="medium"] .widget{gap:4px;padding:12px 24px}
+html[data-hatch-size="medium"] .widget .w-big{font-size:28px;line-height:32px}
+html[data-hatch-size="small"] .widget .w-big,html[data-hatch-size="watch"] .widget .w-big{font-size:24px;line-height:28px}
+html[data-hatch-size="watch_round"] .widget .w-big{font-size:22px;line-height:26px}
+html[data-hatch-size="watch"] .widget,html[data-hatch-size="watch_round"] .widget{text-align:center;align-items:center}
+html[data-hatch-size="watch_round"] .widget{padding:24px 34px}
+
+/* 全量紧凑行 */
+.card-wrap{position:relative;margin-bottom:8px}
+details.rowd{background:var(--surface);border-radius:16px;margin-bottom:0;overflow:hidden}
+details.rowd>summary{
+display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:56px;
+padding:12px 92px 12px 18px;cursor:pointer;list-style:none;
+}
+details.rowd>summary::-webkit-details-marker{display:none}
+details.rowd>summary:hover{background:var(--surface2)}
+details.rowd .rname{font-weight:740;overflow-wrap:anywhere}
+/* keyline 以 0 为基准伸缩：长行时它在自己列内换行，
+不把展开图标挤到下一行单独一行，图标始终与左侧分数同行。 */
+details.rowd .keyline{font-size:13px;color:var(--muted);flex:1 1 0;min-width:0}
+details.rowd .rscore{margin-left:auto;font-weight:800;font-size:18px;white-space:nowrap}
+details.rowd .rscore small{font-size:12px;color:var(--muted);font-weight:650}
+details.rowd .body{padding:2px 18px 20px;border-top:1px solid var(--line)}
+/* 展开图标：粗线条、圆角端点的折线箭头（SVG 两段线），
+默认收起是向上的 ^、展开后翻折成向下的 V。翻折动画由 JS 逐帧改折线
+顶点与两端位置（见脚本末尾 chevron 段），不整图旋转。
+图形本身 20px，折线实际高度与左侧分数文字齐平，不再突出；
+外层 38px 盒子只保留点按区域与原有间距，不随图形缩小。 */
+details.rowd .chev{display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;margin:-7px -6px -7px -4px;color:var(--ink);opacity:.78}
+/* 左侧分数是 18px 数字与 12px 小字混排、共用基线，字形中心
+比行盒中心低约 2px；图标按行盒居中会显得偏高，下移 2px 让
+图标中心线与文字中心线重合。收起 ^ 与展开 V 互为镜像、包围盒
+相同，两种状态用同一个偏移都对齐。尺寸与翻折动画不变。 */
+details.rowd .chev svg{display:block;width:20px;height:20px;transform:translateY(2px)}
+details.rowd .chev polyline{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+details.rowd .reason{font-size:14px;margin:12px 0 0}
+details.rowd .reason strong{font-weight:740}
+/* 访问按钮：固定在每张卡片右上角，与展开区同级，不触发点行展开。
+可点击时背景与文字色与顶部选项按钮选中态完全一致（同用
+--glass-active / --bg）；没有链接时灰色禁用、无链接，不与可点击混同。 */
+.visit-btn{
+position:absolute;top:10px;right:14px;z-index:2;
+min-width:68px;min-height:38px;padding:0 13px;border:0;border-radius:999px;
+display:inline-flex;align-items:center;justify-content:center;gap:3px;
+font-size:13px;font-weight:720;line-height:1;text-decoration:none;
+background:var(--glass-active);color:var(--bg);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+transition:opacity .18s ease,transform .18s ease;
+}
+.visit-btn svg{width:13px;height:13px;flex:none}
+a.visit-btn:active{transform:scale(.96)}
+@media (hover:hover){a.visit-btn:hover{opacity:.92}}
+.visit-btn.is-disabled{background:var(--surface2);color:var(--muted);opacity:.6;cursor:not-allowed;box-shadow:none}
+@media (max-width:760px){
+.visit-btn{right:12px}
+details.rowd>summary{padding:12px 90px 12px 14px}
+details.rowd .keyline{flex-basis:100%}
+details.rowd .rscore{margin-left:0}
+}
+
+/* 细线：不用粗白线框内容 */
+
+.card,.verdict,.rows,.empty,details.rowd,.search,.chip{border:0}
+:focus-visible{outline:2px solid #2f81f7;outline-offset:2px}
+section.panel:focus,section.panel:focus-visible{outline:none}
+
+/* 主题配色：七种风格的六色取自 StyleKit 对应风格页（见主题选项色块，
+顺序与色块一致）。每种只把六色分派到语义槽位——墨、底、柔和面、
+绿/黄/红状态、链接——其余界面色一律由这六色混色派生，不另引色值。
+七种都是浅色配色，选中后整页按浅色呈现，深色系统下文字也保持可读；
+选「默认」则回到原主题并跟随系统深浅。 */
+html[data-theme="natural"]{--t-ink:#5c4033;--t-bg:#faf6f1;--t-soft:#e9e0d4;--t-green:#75a191;--t-amber:#d4a373;--t-red:#d4a373;--t-link:#75a191}
+html[data-theme="mono"]{--t-ink:#111111;--t-bg:#fafafa;--t-soft:#e5e5e5;--t-green:#666666;--t-amber:#999999;--t-red:#111111;--t-link:#444444}
+html[data-theme="medieval"]{--t-ink:#3d2b1f;--t-bg:#f0e6d0;--t-soft:#c9a74e;--t-green:#2d4a2d;--t-amber:#c9a74e;--t-red:#8b1a1a;--t-link:#8b1a1a}
+html[data-theme="notion"]{--t-ink:#37352f;--t-bg:#f7f6f3;--t-soft:#e9e7e4;--t-green:#2eaadc;--t-amber:#eb5757;--t-red:#eb5757;--t-link:#2eaadc}
+html[data-theme="terracotta"]{--t-ink:color-mix(in srgb,#7a6350 72%,#000000);--t-bg:#faf5ef;--t-soft:#d4a373;--t-green:#8b9d77;--t-amber:#d4a373;--t-red:#b5654a;--t-link:#b5654a}
+html[data-theme="wabi"]{--t-ink:#3a3a3a;--t-bg:#f2ede4;--t-soft:#b5a78c;--t-green:#799d91;--t-amber:#b5a78c;--t-red:#8b6f4e;--t-link:#8b6f4e}
+html[data-theme="karesansui"]{--t-ink:#4a5548;--t-bg:#f5f3ee;--t-soft:#c4bba8;--t-green:#8a9a7b;--t-amber:#c4bba8;--t-red:#7a7062;--t-link:#4a5548}
+html[data-theme]:not([data-theme="default"]){
+color-scheme:light;
+--bg:var(--t-bg);
+--surface:color-mix(in srgb,var(--t-bg) 42%,#ffffff);
+--surface2:color-mix(in srgb,var(--t-soft) 42%,var(--t-bg));
+--head-bg:color-mix(in srgb,var(--t-soft) 58%,var(--t-bg));
+--head-ink:var(--t-ink);
+--head-muted:color-mix(in srgb,var(--t-ink) 92%,var(--t-bg));
+--ink:var(--t-ink);
+--muted:color-mix(in srgb,var(--t-ink) 88%,var(--t-bg));
+--placeholder:color-mix(in srgb,var(--t-ink) 72%,var(--t-bg));
+--line:color-mix(in srgb,var(--t-soft) 52%,var(--t-bg));
+--line-strong:color-mix(in srgb,var(--t-soft) 72%,var(--t-bg));
+--green:color-mix(in srgb,var(--t-green) 34%,var(--t-ink));
+--green-soft:color-mix(in srgb,var(--t-green) 18%,var(--t-bg));
+--amber:color-mix(in srgb,var(--t-amber) 30%,var(--t-ink));
+--amber-soft:color-mix(in srgb,var(--t-amber) 20%,var(--t-bg));
+--red:color-mix(in srgb,var(--t-red) 48%,var(--t-ink));
+--red-soft:color-mix(in srgb,var(--t-red) 15%,var(--t-bg));
+--shadow:0 1px 2px color-mix(in srgb,var(--t-ink) 5%,transparent),0 12px 28px -24px color-mix(in srgb,var(--t-ink) 32%,transparent);
+--glass-bg:color-mix(in srgb,var(--surface) 72%,transparent);
+--glass-border:color-mix(in srgb,var(--t-ink) 16%,transparent);
+--glass-highlight:inset 0 1px 0 color-mix(in srgb,#ffffff 65%,transparent),inset 0 -1px 0 color-mix(in srgb,var(--t-ink) 5%,transparent);
+--glass-shadow:0 8px 32px -12px color-mix(in srgb,var(--t-ink) 30%,transparent),0 2px 8px color-mix(in srgb,var(--t-ink) 8%,transparent);
+--glass-active:var(--t-ink);
+--glass-hover:var(--surface2);
+--to-top-face:var(--surface);--to-top-face-hover:var(--surface2);
+--link:color-mix(in srgb,var(--t-link) 55%,var(--t-ink));
+--link-hover:var(--t-ink);
+--link-head:color-mix(in srgb,var(--t-link) 55%,var(--t-ink));
+--link-head-hover:var(--t-ink);
+}
+html[data-theme]:not([data-theme="default"]) .to-top{--progress-color:var(--t-ink)}
+html[data-theme]:not([data-theme="default"]) :focus-visible{outline-color:var(--link)}
+html[data-theme]:not([data-theme="default"]) .search:focus-within{box-shadow:0 0 0 2px var(--link)}
+
+/* 主题切换：左下角悬浮按钮，初始隐藏，页面滚动时淡入，
+停止滚动 2 秒后淡出且不可点（JS 控制 .is-visible）。
+隐藏时只用透明度与 pointer-events，不用 visibility，
+键盘 Tab 仍能聚焦到它，聚焦即显示（见脚本）。
+面板从按钮上方弹出；每个选项名称旁是该风格六色色块，
+2 列乘 3 行。按钮与面板颜色全走界面变量，随当前主题走。 */
+.theme-switch{
+position:fixed;z-index:40;
+left:calc(16px + env(safe-area-inset-left,0px));
+bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+opacity:0;pointer-events:none;transform:translateY(8px);
+transition:opacity .25s ease,transform .25s ease;
+}
+.theme-switch.is-visible{opacity:1;pointer-events:auto;transform:translateY(0)}
+.theme-btn{
+width:48px;height:48px;border-radius:50%;padding:0;
+display:flex;align-items:center;justify-content:center;
+background:var(--glass-bg);color:var(--ink);
+border:1px solid var(--glass-border);
+box-shadow:var(--glass-highlight),var(--glass-shadow);
+transition:transform .18s ease;
+}
+@supports ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){
+.theme-btn{backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}
+}
+.theme-btn:active{transform:scale(.96)}
+.theme-btn svg{width:22px;height:22px;display:block}
+.theme-panel{
+position:absolute;left:0;bottom:calc(100% + 10px);
+width:188px;max-width:calc(100vw - 32px);
+max-height:calc(100dvh - 120px);overflow-y:auto;overscroll-behavior:contain;
+background:var(--surface);color:var(--ink);
+border:1px solid var(--glass-border);border-radius:18px;
+box-shadow:var(--glass-shadow);padding:6px;
+transform-origin:bottom left;
+}
+.theme-panel:not([hidden]){animation:theme-pop .22s cubic-bezier(.22,.61,.36,1)}
+@keyframes theme-pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.theme-option{
+display:flex;align-items:center;gap:10px;width:100%;
+min-height:52px;padding:7px 8px;border:0;border-radius:12px;
+background:transparent;color:var(--ink);text-align:left;
+transition:background .15s ease;
+}
+.theme-option .t-name{font-size:14px;font-weight:650;white-space:nowrap}
+.theme-option .t-check{flex:none;margin-left:auto;padding-left:8px;font-size:15px;font-weight:800;visibility:hidden}
+.theme-option[aria-pressed="true"]{background:var(--surface2);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.theme-option[aria-pressed="true"] .t-check{visibility:visible}
+@media (hover:hover){.theme-option:hover{background:var(--surface2)}}
+.theme-swatches{
+flex:none;display:grid;gap:2px;
+grid-template-columns:repeat(2,16px);grid-template-rows:repeat(3,11px);
+}
+.theme-swatches i{border-radius:3px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent)}
+html[data-hatch-view="widget"] .theme-switch{display:none}
+@media print{.theme-switch{display:none}}
+@media (prefers-reduced-motion:reduce){
+.theme-switch{transform:none}
+.theme-panel:not([hidden]){animation:none}
+}
+</style>
+</head>
+<body>
+
+<section class="widget" aria-label="梯子榜摘要">
+<div class="w-tag">梯子榜 · 12月15日</div>
+<div class="w-big"><span class="ok" translate="no">linkcube</span></div>
+<div class="w-line">稳定之选第一 · 综合分 <b>99</b> · 翻墙中心第 1 名 · 稳定性 100%</div>
+<div class="w-rows">
+<div class="w-line">稳定之选 26 家：GreatFireVPN 综合分 65 退出</div>
+<div class="w-line">今日异常 魔戒 6/12 在线 · 送中 67%</div>
+<div class="w-line w-src">数据源只限翻墙中心与测机场</div>
+</div>
+</section>
+
+<div class="app">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<div class="toc-bg-title" aria-hidden="true">梯子榜</div>
+<nav class="toc" aria-label="报告目录">
+<span class="toc-thumb" aria-hidden="true"></span>
+<a href="#greatfire">翻墙中心</a>
+<a href="#cejichang">测机场</a>
+<a href="#stable">稳定之选</a>
+</nav>
+<main class="wrap" id="main" tabindex="-1">
+
+<header class="top">
+<h1 class="date num">梯子榜 · 2026-12-15 · 收录 142 家 · 翻墙中心 + 测机场</h1>
+</header>
+
+<div class="verdicts">
+<div class="verdict">
+<div class="label"><span class="dot" style="background:var(--green)" aria-hidden="true"></span>稳定之选第一</div>
+<div class="name" translate="no">linkcube</div>
+<div class="why num">综合分 99 · 翻墙中心第 1 名 · 稳定性 100%</div>
+</div>
+<div class="verdict">
+<div class="label"><span class="dot" style="background:var(--green)" aria-hidden="true"></span>存活率收录</div>
+<div class="name">退出 1 家</div>
+<div class="why num">GreatFireVPN 综合分 65，未到 70，退出稳定之选，共 26 家；明心云无排名、稳定性 100%，但测试 28 次样本偏薄，未入选</div>
+</div>
+<div class="verdict">
+<div class="label"><span class="dot" style="background:var(--red)" aria-hidden="true"></span>今日异常</div>
+<div class="name" translate="no">魔戒</div>
+<div class="why num">6/12 在线 · 送中 67% · 30 天存活率 67%，今天别碰</div>
+</div>
+</div>
+
+<span class="sr-only" id="count" role="status" aria-live="polite" aria-atomic="true"></span>
+
+<div class="global-results" id="global-results" hidden aria-label="全局搜索结果"></div>
+
+<section class="panel" id="greatfire" tabindex="-1" aria-labelledby="greatfire-title">
+<div class="panel-head">
+<div class="panel-head-top">
+<h2 id="greatfire-title">翻墙中心</h2>
+<a class="test-airport-btn" href="https://cc.greatfire.org/zh/" target="_blank" rel="noopener noreferrer" title="打开翻墙中心官网测试">测我的机场<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+</div>
+<p class="src-line"><a class="ext-link" href="https://cc.greatfire.org/zh/" target="_blank" rel="noopener" translate="no">cc.greatfire.org/zh/</a> · 过去 60 天 · 57 款中显示前 25</p>
+<p class="lede">54 款有排名，另有明心云、星链、TAG 3 款有名称但无排名，只显示前 25 家，行内标原站排名或无排名。缺失指标不计分、不按 0 分算。</p>
+</div>
+<div class="toolbar" data-pool="greatfire-cards">
+<form class="search" role="search">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<label class="sr-only" for="search-greatfire-cards">全局搜索机场名称</label>
+<input type="search" class="search-input" id="search-greatfire-cards" name="airport-search-greatfire-cards" inputmode="search" enterkeyhint="search" placeholder="全局搜索机场，例如 E-IX、MESL、白月光…" autocomplete="off" spellcheck="false" />
+<button type="button" class="search-clear" aria-label="清除搜索" title="清除搜索" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</form>
+<div class="chips" role="group" aria-label="翻墙中心按测试项排序">
+<button type="button" class="chip active" data-sort="score" data-label="综合分" aria-pressed="true" aria-label="按综合分排序，当前从高到低，再点切换为从低到高">综合<span class="sort-arrow" aria-hidden="true">↓</span></button>
+<button type="button" class="chip" data-sort="latency" data-label="延迟" aria-pressed="false" aria-label="按延迟排序，从低到高">延迟<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="stability" data-label="稳定性" aria-pressed="false" aria-label="按稳定性排序，从高到低">稳定<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="speed" data-label="速度" aria-pressed="false" aria-label="按速度排序，从高到低">速度<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="tests" data-label="测试次数" aria-pressed="false" aria-label="按测试次数排序，从高到低">测试<span class="sort-arrow" aria-hidden="true"></span></button>
+</div>
+</div>
+<div id="greatfire-cards"></div>
+<div class="empty" hidden>
+<p>没有符合当前搜索的机场。清空搜索词再看。</p>
+<button type="button" class="clear-filter">清空搜索</button>
+</div>
+</section>
+
+<section class="panel" id="cejichang" tabindex="-1" aria-labelledby="cejichang-title">
+<div class="panel-head">
+<div class="panel-head-top">
+<h2 id="cejichang-title">测机场</h2>
+<a class="test-airport-btn" href="https://cejichang.com" target="_blank" rel="noopener noreferrer" title="打开测机场官网测试">测我的机场<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+</div>
+<p class="src-line"><a class="ext-link" href="https://cejichang.com" target="_blank" rel="noopener" translate="no">cejichang.com</a> · 99 家中显示前 25</p>
+<p class="lede">已核实 66 家 + 近期有名称未认证 33 家，只显示前 25 家。缺失指标不计分、不按 0 分算。</p>
+</div>
+<div class="toolbar" data-pool="cejichang-cards">
+<form class="search" role="search">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<label class="sr-only" for="search-cejichang-cards">全局搜索机场名称</label>
+<input type="search" class="search-input" id="search-cejichang-cards" name="airport-search-cejichang-cards" inputmode="search" enterkeyhint="search" placeholder="全局搜索机场，例如 E-IX、MESL、白月光…" autocomplete="off" spellcheck="false" />
+<button type="button" class="search-clear" aria-label="清除搜索" title="清除搜索" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</form>
+<div class="chips" role="group" aria-label="测机场按测试项排序">
+<button type="button" class="chip active" data-sort="score" data-label="综合分" aria-pressed="true" aria-label="按综合分排序，当前从高到低，再点切换为从低到高">综合<span class="sort-arrow" aria-hidden="true">↓</span></button>
+<button type="button" class="chip" data-sort="online" data-label="在线率" aria-pressed="false" aria-label="按在线率排序，从高到低">在线<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="latency" data-label="延迟" aria-pressed="false" aria-label="按延迟排序，从低到高">延迟<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="stability" data-label="稳定性" aria-pressed="false" aria-label="按稳定性排序，从高到低">稳定<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="sendChina" data-label="送中率" aria-pressed="false" aria-label="按送中率排序，从低到高">送中<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="speed" data-label="速度" aria-pressed="false" aria-label="按速度排序，从高到低">速度<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="unlock" data-label="解锁" aria-pressed="false" aria-label="按解锁排序，从高到低">解锁<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="tests" data-label="测试次数" aria-pressed="false" aria-label="按测试次数排序，从高到低">测试<span class="sort-arrow" aria-hidden="true"></span></button>
+</div>
+</div>
+<div id="cejichang-cards"></div>
+<div class="empty" hidden>
+<p>没有符合当前搜索的机场。清空搜索词再看。</p>
+<button type="button" class="clear-filter">清空搜索</button>
+</div>
+</section>
+
+<section class="panel" id="stable" tabindex="-1" aria-labelledby="stable-title">
+<div class="panel-head">
+<h2 id="stable-title">稳定之选 <span class="src">142 家统一判定</span></h2>
+<p class="lede">30 天存活率 &gt;93% 直接收录，共入选 26 家，只显示前 25 家；其余按同一套无短板门槛判定，已收录与未认证不区别对待。短板照样标注。</p>
+</div>
+<div class="accumulating"><strong>历史积累中。</strong>目前 3&nbsp;天快照，判定用两站已有历史窗口（60 天稳定性 / 30 天存活率）。</div>
+<h3 class="subhead">入选前 25（共 26 家入选）</h3>
+<div class="toolbar" data-pool="stable-cards">
+<form class="search" role="search">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<label class="sr-only" for="search-stable-cards">全局搜索机场名称</label>
+<input type="search" class="search-input" id="search-stable-cards" name="airport-search-stable-cards" inputmode="search" enterkeyhint="search" placeholder="全局搜索机场，例如 E-IX、MESL、白月光…" autocomplete="off" spellcheck="false" />
+<button type="button" class="search-clear" aria-label="清除搜索" title="清除搜索" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</form>
+<div class="chips" role="group" aria-label="稳定之选按测试项排序">
+<button type="button" class="chip active" data-sort="score" data-label="综合分" aria-pressed="true" aria-label="按综合分排序，当前从高到低，再点切换为从低到高">综合<span class="sort-arrow" aria-hidden="true">↓</span></button>
+<button type="button" class="chip" data-sort="online" data-label="在线率" aria-pressed="false" aria-label="按在线率排序，从高到低">在线<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="latency" data-label="延迟" aria-pressed="false" aria-label="按延迟排序，从低到高">延迟<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="stability" data-label="稳定性" aria-pressed="false" aria-label="按稳定性排序，从高到低">稳定<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="sendChina" data-label="送中率" aria-pressed="false" aria-label="按送中率排序，从低到高">送中<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="speed" data-label="速度" aria-pressed="false" aria-label="按速度排序，从高到低">速度<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="unlock" data-label="解锁" aria-pressed="false" aria-label="按解锁排序，从高到低">解锁<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="tests" data-label="测试次数" aria-pressed="false" aria-label="按测试次数排序，从高到低">测试<span class="sort-arrow" aria-hidden="true"></span></button>
+</div>
+</div>
+<div id="stable-cards"></div>
+<div class="empty" hidden>
+<p>没有符合当前搜索的机场。清空搜索词再看。</p>
+<button type="button" class="clear-filter">清空搜索</button>
+</div>
+</section>
+
+<section class="method" aria-labelledby="method-title">
+<h2 id="method-title">计算口径</h2>
+<div class="method-grid">
+<div class="method-group">
+<h3>数据来源与收录范围</h3>
+<ul>
+<li>数据源只限翻墙中心 <a class="ext-link" href="https://cc.greatfire.org/zh/" target="_blank" rel="noopener" translate="no">cc.greatfire.org/zh/</a> 与测机场 <a class="ext-link" href="https://cejichang.com" target="_blank" rel="noopener" translate="no">cejichang.com</a> 两站。</li>
+<li>翻墙中心过去 60 天 54 款有排名，另有明心云、星链、TAG 3 款有名称但无排名，客户端与工具不收；测机场已核实 66 家 + 2026-12-13 至 12-15 近期有名称未认证 33 家。</li>
+<li>测机场已收录取详情页快照、30 天存活率与累计检测，有新报告的以最新报告为准，解锁未测项以 30 天统计补；未认证取近期报告，无名称未认证与直接粘贴节点不收。名称相近未核实为同一家的不合并。</li>
+<li>同名合并共 142 家，其中双站都有 14 家。</li>
+<li>每榜只显示前 25 家。</li>
+</ul>
+</div>
+<div class="method-group">
+<h3>综合分怎么算</h3>
+<p>七项加权，满分 100：</p>
+<ul class="weights">
+<li>在线 25</li>
+<li>稳定 20</li>
+<li>延迟 15</li>
+<li>解锁 15</li>
+<li>送中 10</li>
+<li>速度 14</li>
+<li>测试次数 1</li>
+</ul>
+<p>延迟、速度、测试次数按本站名次换算；解锁取已测服务均值。双站同指标取平均，单站有只按该站算。</p>
+</div>
+<div class="method-group">
+<h3>缺失指标怎么处理</h3>
+<ul>
+<li>缺项不计分，不按 0 分算。</li>
+<li>剩余指标的权重重新归一，分数只依据已有指标。</li>
+</ul>
+</div>
+<div class="method-group">
+<h3>稳定之选入选规则</h3>
+<ul>
+<li><strong>直接收录：</strong>30 天存活率 &gt;93% 直接进稳定之选，不再看其他门槛；正好 93% 不算，短板仍在卡片里标注。</li>
+<li><strong>没有存活率时：</strong>须有稳定性证据（翻墙中心稳定性 100%），且在线 ≥95%、解锁 ≥75%、送中 ≤15%、速度 ≥20 Mbps（两站取较低值）、综合分 ≥70、任一站测试 ≥30 次。</li>
+<li><strong>认证状态不作门槛：</strong>已收录、未认证只作状态标识，同一套门槛判定；未认证机场只要表现与稳定性达标，同样入选。只有单次表现好、还没有稳定性证据的，先观察，不进稳定之选。</li>
+<li>今日：良心云存活率 97% 直接收录，但送中率 44% 照样标注；白嫖机场正好 93%，不因此直入；GreatFireVPN 综合分 65，未到 70，退出稳定之选；明心云、星链、TAG 稳定性 100% 但无排名，测试 28、20、20 次样本偏薄，未入选；TTCLOUD 在线率 83.3% 未到 95%、送中率 20% 高于 15%，苏菲家宽在线率 92.1% 未到 95%、送中率 17% 高于 15%，同样未入选。其余未认证机场只有测机场近期报告、尚无稳定性证据，先观察。</li>
+</ul>
+</div>
+<div class="method-group">
+<h3>访问链接来源</h3>
+<ul>
+<li>优先取自家宽导航 <a href="https://jiakuan.link" target="_blank" rel="noopener" translate="no">jiakuan.link</a>，其次书签，最后上网核对各家永久官网。</li>
+<li>核不准或找不到的保持灰色，不可点击。</li>
+</ul>
+</div>
+<div class="method-group">
+<h3>数据局限</h3>
+<ul>
+<li>测机场另有 709 个未核实实体无公开名单，只能收近期出现且有名称者，不能宣称已收齐两站全部有名称机场。</li>
+<li>目前 3&nbsp;天快照，暂无升降标记；判定用两站已有历史窗口（60 天稳定性 / 30 天存活率）。</li>
+</ul>
+</div>
+</div>
+</section>
+
+<footer>梯子榜 · 数据日期 2026-12-15 · 数据源只限翻墙中心 <a class="ext-link" href="https://cc.greatfire.org/zh/" target="_blank" rel="noopener" translate="no">cc.greatfire.org/zh/</a> 与测机场 <a class="ext-link" href="https://cejichang.com" target="_blank" rel="noopener" translate="no">cejichang.com</a></footer>
+</main>
+</div>
+
+<button type="button" class="to-top" id="toTop" aria-label="回到顶部">
+<svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+</button>
+
+<div class="theme-switch" id="themeSwitch">
+<div class="theme-panel" id="themePanel" role="group" aria-label="主题选项" hidden>
+<button type="button" class="theme-option" data-theme-option="default" aria-pressed="true">
+<span class="theme-swatches" aria-hidden="true"><i data-default-swatch="0" style="background:#f2f4f6"></i><i data-default-swatch="1" style="background:#ffffff"></i><i data-default-swatch="2" style="background:#e4ebf1"></i><i data-default-swatch="3" style="background:#141c24"></i><i data-default-swatch="4" style="background:#526475"></i><i data-default-swatch="5" style="background:#14713a"></i></span>
+<span class="t-name">默认</span><span class="t-check" aria-hidden="true">✓</span>
+</button>
+<button type="button" class="theme-option" data-theme-option="natural" aria-pressed="false">
+<span class="theme-swatches" aria-hidden="true"><i style="background:#5c4033"></i><i style="background:#faf6f1"></i><i style="background:#e9e0d4"></i><i style="background:#8b9d77"></i><i style="background:#d4a373"></i><i style="background:#75a191"></i></span>
+<span class="t-name">自然有机风</span><span class="t-check" aria-hidden="true">✓</span>
+</button>
+<button type="button" class="theme-option" data-theme-option="mono" aria-pressed="false">
+<span class="theme-swatches" aria-hidden="true"><i style="background:#111111"></i><i style="background:#fafafa"></i><i style="background:#444444"></i><i style="background:#666666"></i><i style="background:#999999"></i><i style="background:#e5e5e5"></i></span>
+<span class="t-name">单色极简</span><span class="t-check" aria-hidden="true">✓</span>
+</button>
+<button type="button" class="theme-option" data-theme-option="medieval" aria-pressed="false">
+<span class="theme-swatches" aria-hidden="true"><i style="background:#f0e6d0"></i><i style="background:#8b1a1a"></i><i style="background:#c9a74e"></i><i style="background:#3d2b1f"></i><i style="background:#2d4a2d"></i><i style="background:#6bc15e"></i></span>
+<span class="t-name">中世纪手抄本</span><span class="t-check" aria-hidden="true">✓</span>
+</button>
+<button type="button" class="theme-option" data-theme-option="notion" aria-pressed="false">
+<span class="theme-swatches" aria-hidden="true"><i style="background:#37352f"></i><i style="background:#f7f6f3"></i><i style="background:#efedea"></i><i style="background:#e9e7e4"></i><i style="background:#2eaadc"></i><i style="background:#eb5757"></i></span>
+<span class="t-name">Notion 风格</span><span class="t-check" aria-hidden="true">✓</span>
+</button>
+<button type="button" class="theme-option" data-theme-option="terracotta" aria-pressed="false">
+<span class="theme-swatches" aria-hidden="true"><i style="background:#b5654a"></i><i style="background:#faf5ef"></i><i style="background:#d4a373"></i><i style="background:#7a6350"></i><i style="background:#8b9d77"></i><i style="background:#8fb86a"></i></span>
+<span class="t-name">赤陶暖调</span><span class="t-check" aria-hidden="true">✓</span>
+</button>
+<button type="button" class="theme-option" data-theme-option="wabi" aria-pressed="false">
+<span class="theme-swatches" aria-hidden="true"><i style="background:#3a3a3a"></i><i style="background:#f2ede4"></i><i style="background:#8a9a7b"></i><i style="background:#b5a78c"></i><i style="background:#8b6f4e"></i><i style="background:#799d91"></i></span>
+<span class="t-name">侘寂风</span><span class="t-check" aria-hidden="true">✓</span>
+</button>
+<button type="button" class="theme-option" data-theme-option="karesansui" aria-pressed="false">
+<span class="theme-swatches" aria-hidden="true"><i style="background:#4a5548"></i><i style="background:#f5f3ee"></i><i style="background:#8a9a7b"></i><i style="background:#c4bba8"></i><i style="background:#7a7062"></i><i style="background:#799d91"></i></span>
+<span class="t-name">枯山水</span><span class="t-check" aria-hidden="true">✓</span>
+</button>
+</div>
+<button type="button" class="theme-btn" id="themeBtn" aria-label="切换主题" aria-haspopup="true" aria-expanded="false" aria-controls="themePanel">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="8.2" cy="9.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="12.4" cy="7.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="16" cy="10.2" r="1.15" fill="currentColor" stroke="none"/><path d="M12 21c-1.4 0-2-1-2-2.1 0-1.3 1-1.9 2.3-1.9H15a6 6 0 0 0 6-6"/></svg>
+</button>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* 全量快照 2026-12-15：翻墙中心 54 款有排名 + 3 款无排名有名称 + 测机场 66 家已核实 + 33 家近期有名称未认证，同名合并 142 家。
+gf: 翻墙中心（过去60天）；ce: 测机场最新快照。speed 统一 Mbps（翻墙中心 MB/s 已换算，speedDisp 为原站写法）。 */
+var AIRPORTS = [{"name":"linkcube","gf":{"rank":1,"latency":266.4,"speed":66.4,"speedDisp":"8.3 MB/s","stability":100.0,"tests":169}},{"name":"明心云","gf":{"latency":192.3,"speed":53.6,"speedDisp":"6.7 MB/s","stability":100.0,"tests":28}},{"name":"七七","gf":{"rank":2,"latency":317.2,"speed":57.6,"speedDisp":"7.2 MB/s","stability":100.0,"tests":25}},{"name":"白月光","gf":{"rank":3,"latency":285.8,"speed":31.2,"speedDisp":"3.9 MB/s","stability":100.0,"tests":36}},{"name":"365VPN","gf":{"rank":4,"latency":382.1,"speed":60.8,"speedDisp":"7.6 MB/s","stability":100.0,"tests":24}},{"name":"MESL","cert":"已收录","gf":{"rank":5,"latency":343.0,"speed":45.6,"speedDisp":"5.7 MB/s","stability":100.0,"tests":53,"price":"付费"},"ce":{"online_num":50,"online_den":50,"latency":331.0,"speed":83.9,"sendChina":10.0,"survival30":99.0,"tests_total":10,"tests30":6,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":86.0,"Disney+":72.0,"Gemini":48.0,"TikTok":98.0},"updated":"2026-12-8","snapshot":"2026-11-14"}},{"name":"Bitz+Net","cert":"已收录","gf":{"rank":6,"latency":381.1,"speed":32.0,"speedDisp":"4 MB/s","stability":100.0,"tests":38},"ce":{"online_num":42,"online_den":49,"latency":137.0,"speed":63.3,"sendChina":46.0,"survival30":82.0,"tests_total":18,"tests30":5,"all_dead":2,"unlock":{"Netflix":95.0,"ChatGPT":88.0,"YouTube Premium":50.0,"Disney+":79.0,"Gemini":86.0,"TikTok":71.0},"updated":"2026-12-14","snapshot":"2026-12-14"}},{"name":"星链","gf":{"latency":358.2,"speed":31.2,"speedDisp":"3.9 MB/s","stability":100.0,"tests":20}},{"name":"SSONE","cert":"已收录","gf":{"rank":7,"latency":391.5,"speed":30.4,"speedDisp":"3.8 MB/s","stability":100.0,"tests":21},"ce":{"online_num":38,"online_den":50,"latency":296.0,"speed":1.4,"sendChina":20.0,"survival30":88.0,"tests_total":14,"tests30":8,"all_dead":1,"unlock":{"Netflix":97.0,"ChatGPT":98.0,"YouTube Premium":53.0,"Disney+":47.0,"Gemini":53.0,"TikTok":97.0},"updated":"2026-12-5","snapshot":"2026-12-5"}},{"name":"TAG","gf":{"latency":397.1,"speed":31.2,"speedDisp":"3.9 MB/s","stability":100.0,"tests":20}},{"name":"红海Pro兼容版","gf":{"rank":8,"latency":418.4,"speed":30.4,"speedDisp":"3.8 MB/s","stability":100.0,"tests":22}},{"name":"E-IX","cert":"已收录","gf":{"rank":9,"latency":401.7,"speed":28.8,"speedDisp":"3.6 MB/s","stability":100.0,"tests":33},"ce":{"online_num":49,"online_den":50,"latency":199.0,"speed":95.2,"sendChina":10.0,"survival30":98.0,"tests_total":18,"tests30":13,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":86.0,"Disney+":88.0,"Gemini":59.0,"TikTok":100.0},"updated":"2026-11-14","snapshot":"2026-11-14"}},{"name":"三毛机场","cert":"已收录","gf":{"rank":10,"latency":401.3,"speed":28.0,"speedDisp":"3.5 MB/s","stability":100.0,"tests":51},"ce":{"online_num":28,"online_den":36,"latency":103.0,"speed":59.5,"sendChina":29.0,"survival30":78.0,"tests_total":92,"tests30":34,"all_dead":8,"unlock":{"Netflix":68.0,"ChatGPT":96.0,"YouTube Premium":71.0,"Disney+":36.0,"Gemini":54.0,"TikTok":86.0},"updated":"2026-12-13","snapshot":"2026-12-13"}},{"name":"ssrdog","gf":{"rank":11,"latency":422.1,"speed":28.8,"speedDisp":"3.6 MB/s","stability":100.0,"tests":50,"price":"付费"}},{"name":"苏菲家宽","cert":"未认证","gf":{"rank":12,"latency":433.7,"speed":29.6,"speedDisp":"3.7 MB/s","stability":100.0,"tests":31},"ce":{"online_num":35,"online_den":38,"latency":82.0,"speed":112.0,"sendChina":17.0,"unlock":{"Netflix":100.0,"ChatGPT":97.0,"YouTube Premium":71.0,"Disney+":91.0,"Gemini":54.0,"TikTok":80.0},"updated":"2026-12-14"}},{"name":"iKuuu","cert":"已收录","gf":{"rank":13,"latency":396.2,"speed":23.2,"speedDisp":"2.9 MB/s","stability":100.0,"tests":203,"price":"付费"},"ce":{"online_num":7,"online_den":7,"latency":9.0,"speed":66.5,"sendChina":0.0,"survival30":50.0,"tests_total":156,"tests30":67,"all_dead":59,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":100.0,"Disney+":0.0,"Gemini":100.0,"TikTok":100.0},"updated":"2026-12-14","snapshot":"2026-12-14"}},{"name":"黑石","gf":{"rank":14,"latency":410.5,"speed":24.8,"speedDisp":"3.1 MB/s","stability":100.0,"tests":44,"price":"付费"}},{"name":"nano","gf":{"rank":15,"latency":450.0,"speed":29.6,"speedDisp":"3.7 MB/s","stability":100.0,"tests":87,"price":"付费"}},{"name":"飞鸟","gf":{"rank":16,"latency":443.0,"speed":27.2,"speedDisp":"3.4 MB/s","stability":100.0,"tests":48}},{"name":"吹雪云","cert":"已收录","gf":{"rank":17,"latency":510.3,"speed":33.6,"speedDisp":"4.2 MB/s","stability":100.0,"tests":41},"ce":{"online_num":12,"online_den":12,"latency":54.0,"speed":122.2,"sendChina":0.0,"survival30":96.0,"tests_total":98,"tests30":40,"all_dead":7,"unlock":{"Netflix":92.0,"ChatGPT":83.0,"YouTube Premium":100.0,"Disney+":92.0,"Gemini":33.0,"TikTok":83.0},"updated":"2026-12-13","snapshot":"2026-12-13"}},{"name":"闪连","gf":{"rank":18,"latency":425.0,"speed":22.4,"speedDisp":"2.8 MB/s","stability":100.0,"tests":41,"price":"付费"}},{"name":"TTCLOUD","cert":"未认证","gf":{"rank":19,"latency":420.1,"speed":20.8,"speedDisp":"2.6 MB/s","stability":100.0,"tests":46},"ce":{"online_num":5,"online_den":6,"latency":73.0,"speed":159.7,"sendChina":20.0,"unlock":{"Netflix":100.0,"YouTube Premium":80.0,"Disney+":80.0},"updated":"2026-12-13"}},{"name":"猫猫云","gf":{"rank":20,"latency":455.4,"speed":21.6,"speedDisp":"2.7 MB/s","stability":100.0,"tests":63}},{"name":"良心云","cert":"已收录","gf":{"rank":21,"latency":482.9,"speed":23.2,"speedDisp":"2.9 MB/s","stability":100.0,"tests":109,"price":"付费"},"ce":{"online_num":34,"online_den":34,"latency":67.0,"speed":23.3,"sendChina":44.0,"survival30":97.0,"tests_total":391,"tests30":106,"all_dead":4,"unlock":{"Netflix":94.0,"ChatGPT":85.0,"YouTube Premium":56.0,"Disney+":91.0,"Gemini":18.0,"TikTok":85.0},"updated":"2026-12-15","snapshot":"2026-12-15"}},{"name":"AirTCP","gf":{"rank":22,"latency":487.2,"speed":24.0,"speedDisp":"3 MB/s","stability":100.0,"tests":21}},{"name":"魔戒","cert":"已收录","gf":{"rank":23,"latency":455.9,"speed":20.8,"speedDisp":"2.6 MB/s","stability":100.0,"tests":102},"ce":{"online_num":6,"online_den":12,"latency":300.0,"speed":89.6,"sendChina":67.0,"survival30":67.0,"tests_total":326,"tests30":147,"all_dead":9,"unlock":{"Netflix":100.0,"ChatGPT":83.0,"YouTube Premium":33.0,"Disney+":67.0,"Gemini":50.0,"TikTok":83.0},"updated":"2026-12-14","snapshot":"2026-12-14"}},{"name":"赔钱机场","gf":{"rank":24,"latency":484.1,"speed":20.8,"speedDisp":"2.6 MB/s","stability":100.0,"tests":69}},{"name":"vpn07","gf":{"rank":25,"latency":439.3,"speed":16.8,"speedDisp":"2.1 MB/s","stability":100.0,"tests":21}},{"name":"Just My Socks","cert":"已收录","gf":{"rank":26,"latency":465.8,"speed":16.8,"speedDisp":"2.1 MB/s","stability":100.0,"tests":23,"price":"付费"},"ce":{"online_num":6,"online_den":6,"latency":117.0,"speed":265.1,"sendChina":0.0,"survival30":100.0,"tests_total":13,"tests30":2,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":100.0,"Disney+":100.0,"Gemini":33.0,"TikTok":100.0},"updated":"2026-12-10","snapshot":"2026-12-10"}},{"name":"灯塔加速器","gf":{"rank":27,"latency":490.2,"speed":17.6,"speedDisp":"2.2 MB/s","stability":100.0,"tests":36}},{"name":"闪电","gf":{"rank":28,"latency":633.1,"speed":25.6,"speedDisp":"3.2 MB/s","stability":100.0,"tests":22}},{"name":"QuickQ","gf":{"rank":29,"latency":664.8,"speed":27.2,"speedDisp":"3.4 MB/s","stability":100.0,"tests":23,"price":"付费"}},{"name":"SakuraCat","cert":"已收录","gf":{"rank":30,"latency":510.2,"speed":18.4,"speedDisp":"2.3 MB/s","stability":100.0,"tests":84,"price":"付费"},"ce":{"online_num":42,"online_den":50,"latency":176.0,"sendChina":33.0,"survival30":70.0,"tests_total":220,"tests30":86,"all_dead":2,"unlock":{"Netflix":5.0,"ChatGPT":7.0,"YouTube Premium":5.0,"Disney+":2.0,"Gemini":2.0,"TikTok":7.0},"updated":"2026-12-14","snapshot":"2026-12-14"}},{"name":"GreatFireVPN","gf":{"rank":31,"latency":586.4,"speed":22.4,"speedDisp":"2.8 MB/s","stability":100.0,"tests":682,"price":"试用"}},{"name":"Ghelper","gf":{"rank":32,"latency":518.2,"speed":16.8,"speedDisp":"2.1 MB/s","stability":100.0,"tests":31}},{"name":"星辰","gf":{"rank":33,"latency":426.0,"speed":5.2208,"speedDisp":"652.6 KB/s","stability":100.0,"tests":21}},{"name":"Karing","gf":{"rank":34,"latency":590.9,"speed":20.0,"speedDisp":"2.5 MB/s","stability":100.0,"tests":26,"price":"试用"}},{"name":"青云梯","gf":{"rank":35,"latency":548.5,"speed":14.4,"speedDisp":"1.8 MB/s","stability":100.0,"tests":20}},{"name":"银河云","gf":{"rank":36,"latency":497.6,"speed":11.2,"speedDisp":"1.4 MB/s","stability":100.0,"tests":21}},{"name":"小地球仪","gf":{"rank":37,"latency":563.4,"speed":14.4,"speedDisp":"1.8 MB/s","stability":100.0,"tests":38}},{"name":"Hiddify","gf":{"rank":38,"latency":497.2,"speed":10.4,"speedDisp":"1.3 MB/s","stability":100.0,"tests":23}},{"name":"闪电VPN","gf":{"rank":39,"latency":698.6,"speed":17.6,"speedDisp":"2.2 MB/s","stability":100.0,"tests":416}},{"name":"超实惠加速","gf":{"rank":40,"latency":514.7,"speed":10.4,"speedDisp":"1.3 MB/s","stability":100.0,"tests":32}},{"name":"now加速","gf":{"rank":41,"latency":519.0,"speed":10.4,"speedDisp":"1.3 MB/s","stability":100.0,"tests":23}},{"name":"星云","gf":{"rank":42,"latency":583.9,"speed":12.0,"speedDisp":"1.5 MB/s","stability":100.0,"tests":40,"price":"付费"}},{"name":"快连","gf":{"rank":43,"latency":636.8,"speed":13.6,"speedDisp":"1.7 MB/s","stability":100.0,"tests":30,"price":"付费"}},{"name":"tunnet","gf":{"rank":44,"latency":710.4,"speed":13.6,"speedDisp":"1.7 MB/s","stability":100.0,"tests":39,"price":"免费"}},{"name":"龙猫云","gf":{"rank":45,"latency":587.7,"speed":7.2264,"speedDisp":"903.3 KB/s","stability":100.0,"tests":34,"price":"付费"}},{"name":"黑马加速器","gf":{"rank":46,"latency":858.9,"speed":12.0,"speedDisp":"1.5 MB/s","stability":100.0,"tests":318}},{"name":"飞鸟云","cert":"已收录","gf":{"rank":47,"latency":672.0,"speed":8.8,"speedDisp":"1.1 MB/s","stability":100.0,"tests":34},"ce":{"online_num":47,"online_den":50,"latency":119.0,"speed":39.2,"sendChina":2.0,"survival30":87.0,"tests_total":98,"tests30":41,"all_dead":1,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":91.0,"Disney+":23.0,"Gemini":87.0,"TikTok":100.0},"updated":"2026-12-14","snapshot":"2026-12-14"}},{"name":"Surfshark","gf":{"rank":48,"latency":841.1,"speed":5.5976,"speedDisp":"699.7 KB/s","stability":100.0,"tests":25,"price":"试用"}},{"name":"ProtonVPN","gf":{"rank":49,"latency":983.5,"speed":5.3496,"speedDisp":"668.7 KB/s","stability":100.0,"tests":20,"price":"免费"}},{"name":"zodaccess","gf":{"rank":50,"latency":338.6,"speed":3.7864,"speedDisp":"473.3 KB/s","stability":72.2,"tests":107}},{"name":"sdkdns","gf":{"rank":51,"latency":476.3,"speed":14.4,"speedDisp":"1.8 MB/s","stability":94.4,"tests":22}},{"name":"FreeBrowser","gf":{"rank":52,"latency":1077.0,"speed":8.8,"speedDisp":"1.1 MB/s","stability":97.2,"tests":88,"price":"免费"}},{"name":"OpenRung","gf":{"rank":53,"latency":806.7,"speed":3.6408,"speedDisp":"455.1 KB/s","stability":94.4,"tests":38,"price":"免费"}},{"name":"zoogvpn","gf":{"rank":54,"latency":1249.2,"speed":1.9976,"speedDisp":"249.7 KB/s","stability":94.4,"tests":77,"price":"付费"}},{"name":"白嫖机场","cert":"已收录","ce":{"online_num":47,"online_den":50,"latency":105.0,"speed":61.0,"sendChina":63.0,"survival30":93.0,"tests_total":80,"tests30":24,"all_dead":9,"unlock":{"Netflix":98.0,"ChatGPT":83.0,"YouTube Premium":40.0,"Disney+":33.0,"Gemini":28.0,"TikTok":88.0},"updated":"2026-12-14","snapshot":"2026-12-14"}},{"name":"贝贝云","cert":"已收录","ce":{"online_num":31,"online_den":32,"latency":127.0,"speed":58.6,"sendChina":60.0,"survival30":93.0,"tests_total":17,"tests30":15,"all_dead":1,"unlock":{"Netflix":97.0,"ChatGPT":97.0,"YouTube Premium":42.0,"Disney+":81.0,"Gemini":81.0,"TikTok":71.0},"updated":"2026-11-17","snapshot":"2026-11-17"}},{"name":"大机场 Big Airport","cert":"已收录","ce":{"online_num":10,"online_den":10,"latency":63.0,"speed":158.5,"sendChina":0.0,"survival30":100.0,"tests_total":16,"tests30":6,"unlock":{"Netflix":100.0,"ChatGPT":80.0,"YouTube Premium":100.0,"Disney+":0.0,"Gemini":80.0,"TikTok":80.0},"updated":"2026-12-14","snapshot":"2026-12-14"}},{"name":"BigME.Pro","cert":"已收录","ce":{"online_num":14,"online_den":18,"latency":144.0,"speed":95.8,"sendChina":36.0,"survival30":85.0,"tests_total":18,"tests30":5,"all_dead":1,"unlock":{"Netflix":100.0,"ChatGPT":93.0,"YouTube Premium":64.0,"Disney+":86.0,"Gemini":29.0,"TikTok":71.0},"updated":"2026-12-5","snapshot":"2026-11-19"}},{"name":"BoostNet","cert":"已收录","ce":{"online_num":38,"online_den":41,"latency":175.0,"speed":17.9,"sendChina":74.0,"survival30":93.0,"tests_total":12,"tests30":5,"unlock":{"Netflix":92.0,"ChatGPT":92.0,"YouTube Premium":24.0,"Disney+":87.0,"Gemini":68.0,"TikTok":79.0},"updated":"2026-11-30","snapshot":"2026-11-21"}},{"name":"冲上云霄","cert":"已收录","ce":{"online_num":30,"online_den":44,"latency":60.0,"speed":116.6,"sendChina":33.0,"survival30":76.0,"tests_total":10,"tests30":6,"unlock":{"Netflix":83.0,"ChatGPT":83.0,"YouTube Premium":60.0,"Disney+":83.0,"Gemini":37.0,"TikTok":60.0},"updated":"2026-11-27","snapshot":"2026-9-13"}},{"name":"慈善机场","cert":"已收录","ce":{"online_num":26,"online_den":32,"latency":122.0,"speed":64.6,"sendChina":23.0,"survival30":82.0,"tests_total":26,"tests30":5,"unlock":{"Netflix":85.0,"ChatGPT":100.0,"YouTube Premium":77.0,"Disney+":54.0,"Gemini":62.0,"TikTok":96.0},"updated":"2026-12-9","snapshot":"2026-11-5"}},{"name":"渔云CloudFisher","cert":"已收录","ce":{"online_num":1,"online_den":1,"latency":135.0,"speed":26.2,"sendChina":0.0,"survival30":84.0,"tests_total":32,"tests30":14,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":100.0,"Disney+":0.0,"Gemini":0.0,"TikTok":100.0},"updated":"2026-12-13","snapshot":"2026-12-13"}},{"name":"CoCoDuck 小黄鸭","cert":"已收录","ce":{"online_num":48,"online_den":49,"latency":161.0,"speed":63.0,"sendChina":8.0,"survival30":95.0,"tests_total":42,"tests30":36,"all_dead":3,"unlock":{"Netflix":77.0,"ChatGPT":96.0,"YouTube Premium":63.0,"Disney+":73.0,"Gemini":40.0,"TikTok":94.0},"updated":"2026-12-14","snapshot":"2026-12-14"}},{"name":"CokeCloud","cert":"已收录","ce":{"online_num":31,"online_den":35,"latency":117.0,"speed":120.0,"sendChina":58.0,"survival30":98.0,"tests_total":29,"tests30":15,"all_dead":1,"unlock":{"Netflix":94.0,"ChatGPT":90.0,"YouTube Premium":35.0,"Disney+":68.0,"Gemini":39.0,"TikTok":94.0},"updated":"2026-12-12","snapshot":"2026-12-12"}},{"name":"丛雨云","cert":"已收录","ce":{"online_num":30,"online_den":30,"latency":64.0,"speed":157.7,"sendChina":7.0,"survival30":86.0,"tests_total":31,"tests30":12,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":93.0,"Disney+":73.0,"Gemini":93.0,"TikTok":90.0},"updated":"2026-12-13","snapshot":"2026-12-13"}},{"name":"最萌の云 - CuteCloud","cert":"已收录","ce":{"online_num":47,"online_den":50,"latency":174.0,"speed":43.0,"sendChina":30.0,"survival30":87.0,"tests_total":19,"tests30":7,"unlock":{"Netflix":89.0,"ChatGPT":85.0,"YouTube Premium":72.0,"Disney+":23.0,"Gemini":51.0,"TikTok":89.0},"updated":"2026-11-29","snapshot":"2026-11-24"}},{"name":"CyberGuard","cert":"已收录","ce":{"online_num":13,"online_den":15,"latency":15.0,"speed":45.3,"sendChina":69.0,"tests_total":6,"tests30":1,"unlock":{"Netflix":69.0,"ChatGPT":69.0,"YouTube Premium":31.0,"Disney+":69.0,"Gemini":23.0,"TikTok":69.0},"updated":"2026-12-13","snapshot":"2026-12-13"}},{"name":"大哥云","cert":"已收录","ce":{"online_num":1,"online_den":41,"latency":9.0,"speed":432.9,"sendChina":0.0,"survival30":45.0,"tests_total":42,"tests30":20,"all_dead":70,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":100.0,"Disney+":0.0,"Gemini":100.0,"TikTok":100.0},"updated":"2026-12-3","snapshot":"2026-11-22"}},{"name":"Danke Cloud","cert":"已收录","ce":{"online_num":21,"online_den":49,"latency":106.0,"speed":158.6,"sendChina":10.0,"survival30":68.0,"tests_total":16,"tests30":10,"all_dead":1,"unlock":{"Netflix":100.0,"ChatGPT":81.0,"YouTube Premium":81.0,"Disney+":71.0,"Gemini":52.0,"TikTok":90.0},"updated":"2026-12-1","snapshot":"2026-12-1"}},{"name":"杜卡迪","cert":"已收录","ce":{"online_num":3,"online_den":15,"latency":240.0,"speed":106.8,"sendChina":100.0,"survival30":39.0,"tests_total":6,"tests30":4,"all_dead":4,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":0.0,"Disney+":33.0,"Gemini":0.0,"TikTok":100.0},"updated":"2026-11-2","snapshot":"2026-9-29"}},{"name":"FlyBit","cert":"已收录","ce":{"online_num":5,"online_den":7,"latency":109.0,"speed":10.1,"sendChina":0.0,"survival30":88.0,"tests_total":62,"tests30":20,"all_dead":5,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":100.0,"Disney+":0.0,"Gemini":100.0,"TikTok":100.0},"updated":"2026-12-15","snapshot":"2026-12-15"}},{"name":"FSCloud","cert":"已收录","ce":{"online_num":28,"online_den":35,"latency":110.0,"speed":43.0,"sendChina":7.0,"survival30":80.0,"tests_total":43,"tests30":13,"unlock":{"Netflix":68.0,"ChatGPT":68.0,"YouTube Premium":86.0,"Disney+":21.0,"Gemini":79.0,"TikTok":100.0},"updated":"2026-12-12","snapshot":"2026-12-12"}},{"name":"GLaDOS","cert":"已收录","ce":{"online_num":50,"online_den":50,"latency":36.0,"speed":139.4,"sendChina":68.0,"survival30":94.0,"tests_total":84,"tests30":51,"all_dead":8,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":32.0,"Disney+":70.0,"Gemini":20.0,"TikTok":100.0},"updated":"2026-12-11","snapshot":"2026-12-11"}},{"name":"GW树洞","cert":"已收录","ce":{"online_num":48,"online_den":50,"latency":94.0,"speed":78.9,"sendChina":69.0,"survival30":95.0,"tests_total":20,"tests30":6,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":31.0,"Disney+":69.0,"Gemini":52.0,"TikTok":94.0},"updated":"2026-12-5","snapshot":"2026-12-5"}},{"name":"GW云洞","cert":"已收录","ce":{"online_num":2,"online_den":50,"latency":776.0,"speed":1.3,"sendChina":0.0,"survival30":10.0,"tests_total":13,"tests30":13,"all_dead":41,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":100.0,"Disney+":100.0,"Gemini":100.0,"TikTok":100.0},"updated":"2026-12-12","snapshot":"2026-12-12"}},{"name":"海豚岛","cert":"已收录","ce":{"online_num":9,"online_den":10,"latency":161.0,"speed":80.4,"sendChina":0.0,"survival30":98.0,"tests_total":10,"tests30":6,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":100.0,"Disney+":0.0,"Gemini":89.0,"TikTok":100.0},"updated":"2026-12-13","snapshot":"2026-12-13"}},{"name":"Hneko云","cert":"已收录","ce":{"online_num":1,"online_den":22,"latency":11.0,"speed":6.9,"sendChina":100.0,"survival30":45.0,"tests_total":12,"tests30":6,"unlock":{"Netflix":0.0,"ChatGPT":100.0,"YouTube Premium":0.0,"Disney+":0.0,"Gemini":0.0,"TikTok":0.0},"updated":"2026-12-1","snapshot":"2026-10-30"}},{"name":"精灵学院 Riolu.443","cert":"已收录","ce":{"online_num":14,"online_den":15,"latency":98.0,"speed":73.8,"sendChina":29.0,"survival30":86.0,"tests_total":35,"tests30":12,"all_dead":7,"unlock":{"Netflix":93.0,"ChatGPT":100.0,"YouTube Premium":71.0,"Disney+":93.0,"Gemini":29.0,"TikTok":57.0},"updated":"2026-12-14","snapshot":"2026-12-14"}},{"name":"Kitty Network","cert":"已收录","ce":{"online_num":18,"online_den":28,"latency":87.0,"speed":116.6,"sendChina":17.0,"survival30":92.0,"tests_total":211,"tests30":51,"all_dead":1,"unlock":{"Netflix":78.0,"ChatGPT":100.0,"YouTube Premium":83.0,"Disney+":78.0,"Gemini":67.0,"TikTok":78.0},"updated":"2026-12-13","snapshot":"2026-12-13"}},{"name":"KTM Cloud","cert":"已收录","ce":{"online_num":10,"online_den":12,"latency":58.0,"speed":64.5,"sendChina":40.0,"survival30":70.0,"tests_total":33,"tests30":15,"all_dead":3,"unlock":{"Netflix":100.0,"ChatGPT":80.0,"YouTube Premium":60.0,"Disney+":49.0,"Gemini":50.0,"TikTok":70.0},"updated":"2026-12-4","snapshot":"2026-11-15"}},{"name":"鹿语云","cert":"已收录","ce":{"online_num":48,"online_den":49,"latency":102.0,"speed":93.0,"sendChina":10.0,"survival30":97.0,"tests_total":9,"tests30":3,"all_dead":1,"unlock":{"Netflix":96.0,"ChatGPT":96.0,"YouTube Premium":90.0,"Disney+":92.0,"Gemini":81.0,"TikTok":98.0},"updated":"2026-12-8","snapshot":"2026-9-19"}},{"name":"Mitce","cert":"已收录","ce":{"online_num":0,"online_den":44,"sendChina":0.0,"survival30":32.0,"tests_total":104,"tests30":28,"all_dead":14,"unlock":{"Netflix":100.0,"ChatGPT":85.0,"YouTube Premium":100.0,"Disney+":0.0,"Gemini":85.0,"TikTok":85.0},"updated":"2026-12-12","snapshot":"2026-12-12"}},{"name":"魔法喵","cert":"已收录","ce":{"online_num":47,"online_den":50,"latency":88.0,"speed":81.5,"sendChina":47.0,"survival30":74.0,"tests_total":31,"tests30":11,"all_dead":1,"unlock":{"Netflix":96.0,"ChatGPT":96.0,"YouTube Premium":51.0,"Disney+":70.0,"Gemini":68.0,"TikTok":77.0},"updated":"2026-12-15","snapshot":"2026-12-15"}},{"name":"喵喵机场 Nachoneko","cert":"已收录","ce":{"online_num":31,"online_den":39,"latency":109.0,"speed":72.3,"sendChina":10.0,"survival30":81.0,"tests_total":9,"tests30":6,"unlock":{"Netflix":74.0,"ChatGPT":97.0,"YouTube Premium":90.0,"Disney+":35.0,"Gemini":61.0,"TikTok":97.0},"updated":"2026-11-25","snapshot":"2026-11-6"}},{"name":"nanoPort","cert":"已收录","ce":{"online_num":32,"online_den":50,"latency":83.0,"speed":144.6,"sendChina":31.0,"survival30":56.0,"tests_total":31,"tests30":10,"all_dead":1,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":69.0,"Disney+":100.0,"Gemini":100.0,"TikTok":100.0},"updated":"2026-12-14","snapshot":"2026-12-14"}},{"name":"念云","cert":"已收录","ce":{"online_num":36,"online_den":50,"latency":99.0,"speed":228.8,"sendChina":6.0,"survival30":66.0,"tests_total":8,"tests30":2,"unlock":{"Netflix":100.0,"ChatGPT":81.0,"YouTube Premium":89.0,"Disney+":36.0,"Gemini":72.0,"TikTok":75.0},"updated":"2026-11-30","snapshot":"2026-11-30"}},{"name":"跑路云 Paoluz","cert":"已收录","ce":{"online_num":45,"online_den":50,"latency":118.0,"speed":91.0,"sendChina":37.0,"survival30":69.0,"tests_total":9,"tests30":9,"all_dead":1,"unlock":{"Netflix":87.0,"ChatGPT":80.0,"YouTube Premium":58.0,"Disney+":69.0,"Gemini":0.0,"TikTok":87.0},"updated":"2026-10-6","snapshot":"2026-10-6"}},{"name":"PassGFW","cert":"已收录","ce":{"online_num":20,"online_den":43,"latency":65.0,"speed":134.8,"sendChina":20.0,"survival30":45.0,"tests_total":5,"tests30":2,"unlock":{"Netflix":95.0,"ChatGPT":70.0,"YouTube Premium":80.0,"Disney+":50.0,"Gemini":60.0,"TikTok":85.0},"updated":"2026-11-12","snapshot":"2026-10-2"}},{"name":"爬兔兔","cert":"已收录","ce":{"online_num":27,"online_den":50,"latency":143.0,"speed":92.8,"sendChina":0.0,"survival30":81.0,"tests_total":4,"tests30":3,"unlock":{"Netflix":100.0,"ChatGPT":93.0,"YouTube Premium":100.0,"Disney+":67.0,"Gemini":78.0,"TikTok":89.0},"updated":"2026-11-2","snapshot":"2026-11-2"}},{"name":"顺畅网络","cert":"已收录","ce":{"online_num":45,"online_den":45,"latency":121.0,"speed":80.9,"sendChina":36.0,"survival30":95.0,"tests_total":67,"tests30":26,"all_dead":2,"unlock":{"Netflix":100.0,"ChatGPT":93.0,"YouTube Premium":64.0,"Disney+":60.0,"Gemini":80.0,"TikTok":51.0},"updated":"2026-12-13","snapshot":"2026-12-13"}},{"name":"SkyLinX","cert":"已收录","ce":{"online_num":9,"online_den":9,"latency":126.0,"speed":51.2,"sendChina":33.0,"survival30":99.0,"tests_total":30,"tests30":9,"unlock":{"Netflix":78.0,"ChatGPT":100.0,"YouTube Premium":67.0,"Disney+":67.0,"Gemini":44.0,"TikTok":78.0},"updated":"2026-12-9","snapshot":"2026-12-9"}},{"name":"守候网络 SNTP","cert":"已收录","ce":{"online_num":44,"online_den":50,"latency":93.0,"speed":204.2,"sendChina":0.0,"survival30":79.0,"tests_total":6,"tests30":3,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":100.0,"Disney+":86.0,"Gemini":59.0,"TikTok":77.0},"updated":"2026-11-12","snapshot":"2026-9-9"}},{"name":"SRCloud 星轨加速计划","cert":"已收录","ce":{"online_num":15,"online_den":50,"latency":111.0,"speed":47.3,"sendChina":0.0,"survival30":39.0,"tests_total":5,"tests30":3,"all_dead":2,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":100.0,"Disney+":93.0,"Gemini":100.0,"TikTok":100.0},"updated":"2026-11-27","snapshot":"2026-11-27"}},{"name":"速网云","cert":"已收录","ce":{"online_num":30,"online_den":31,"latency":170.0,"speed":1.1,"sendChina":0.0,"survival30":88.0,"tests_total":5,"tests30":4,"unlock":{"Netflix":83.0,"ChatGPT":77.0,"YouTube Premium":93.0,"Disney+":53.0,"Gemini":67.0,"TikTok":80.0},"updated":"2026-11-28","snapshot":"2026-11-13"}},{"name":"Taffy Cloud 永雏塔菲","cert":"已收录","ce":{"online_num":13,"online_den":17,"latency":76.0,"speed":161.6,"sendChina":15.0,"survival30":83.0,"tests_total":15,"tests30":8,"unlock":{"Netflix":100.0,"ChatGPT":85.0,"YouTube Premium":85.0,"Disney+":100.0,"Gemini":46.0,"TikTok":85.0},"updated":"2026-12-13","snapshot":"2026-12-13"}},{"name":"TaiShan Net","cert":"已收录","ce":{"online_num":47,"online_den":50,"latency":119.0,"speed":14.8,"sendChina":36.0,"survival30":91.0,"tests_total":11,"tests30":4,"unlock":{"Netflix":91.0,"ChatGPT":89.0,"YouTube Premium":60.0,"Disney+":87.0,"Gemini":51.0,"TikTok":89.0},"updated":"2026-11-23","snapshot":"2026-11-23"}},{"name":"糖果云 Candytally","cert":"已收录","ce":{"online_num":48,"online_den":50,"latency":169.0,"speed":15.8,"sendChina":9.0,"survival30":82.0,"tests_total":15,"tests30":6,"all_dead":1,"unlock":{"Netflix":75.0,"ChatGPT":98.0,"YouTube Premium":77.0,"Disney+":35.0,"Gemini":60.0,"TikTok":96.0},"updated":"2026-11-8","snapshot":"2026-10-22"}},{"name":"维云云","cert":"已收录","ce":{"online_num":24,"online_den":29,"latency":149.0,"speed":125.8,"sendChina":35.0,"survival30":79.0,"tests_total":6,"tests30":3,"unlock":{"Netflix":79.0,"ChatGPT":58.0,"YouTube Premium":58.0,"Disney+":33.0,"Gemini":25.0,"TikTok":58.0},"updated":"2026-10-18","snapshot":"2026-9-9"}},{"name":"WgetCloud","cert":"已收录","ce":{"online_num":29,"online_den":29,"latency":332.0,"speed":8.4,"sendChina":14.0,"survival30":100.0,"tests_total":9,"tests30":2,"unlock":{"Netflix":93.0,"ChatGPT":86.0,"YouTube Premium":83.0,"Disney+":72.0,"Gemini":0.0,"TikTok":86.0},"updated":"2026-11-14","snapshot":"2026-10-16"}},{"name":"XFLTD","cert":"已收录","ce":{"online_num":0,"online_den":38,"sendChina":79.0,"survival30":13.0,"tests_total":10,"tests30":10,"all_dead":55,"unlock":{"Netflix":54.0,"ChatGPT":90.0,"YouTube Premium":12.0,"Disney+":54.0,"Gemini":48.0,"TikTok":60.0},"updated":"2026-12-11","snapshot":"2026-12-9"}},{"name":"小鲤鱼","cert":"已收录","ce":{"online_num":6,"online_den":7,"latency":236.0,"speed":44.6,"sendChina":0.0,"survival30":74.0,"tests_total":7,"tests30":5,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":100.0,"Disney+":17.0,"Gemini":50.0,"TikTok":100.0},"updated":"2026-12-14","snapshot":"2026-12-14"}},{"name":"夜煞云","cert":"已收录","ce":{"online_num":43,"online_den":50,"latency":113.0,"speed":106.0,"sendChina":58.0,"survival30":88.0,"tests_total":29,"tests30":9,"all_dead":3,"unlock":{"Netflix":98.0,"ChatGPT":100.0,"YouTube Premium":40.0,"Disney+":95.0,"Gemini":91.0,"TikTok":93.0},"updated":"2026-12-6","snapshot":"2026-12-6"}},{"name":"一分机场","cert":"已收录","ce":{"online_num":19,"online_den":24,"latency":120.0,"speed":50.9,"sendChina":50.0,"survival30":87.0,"tests_total":97,"tests30":39,"unlock":{"Netflix":100.0,"ChatGPT":95.0,"YouTube Premium":37.0,"Disney+":84.0,"Gemini":37.0,"TikTok":74.0},"updated":"2026-12-14","snapshot":"2026-12-14"}},{"name":"一元机场","cert":"已收录","ce":{"online_num":18,"online_den":18,"latency":23.0,"speed":138.6,"sendChina":100.0,"survival30":98.0,"tests_total":131,"tests30":14,"all_dead":3,"unlock":{"Netflix":100.0,"ChatGPT":56.0,"YouTube Premium":0.0,"Disney+":56.0,"Gemini":0.0,"TikTok":56.0},"updated":"2026-12-14","snapshot":"2026-12-14"}},{"name":"一元中转","cert":"已收录","ce":{"online_num":21,"online_den":24,"latency":87.0,"speed":239.6,"sendChina":0.0,"survival30":93.0,"tests_total":6,"tests30":3,"unlock":{"Netflix":100.0,"ChatGPT":81.0,"YouTube Premium":100.0,"Disney+":100.0,"Gemini":81.0,"TikTok":81.0},"updated":"2026-11-7","snapshot":"2026-9-26"}},{"name":"YkkCloud","cert":"已收录","ce":{"online_num":26,"online_den":28,"latency":111.0,"speed":108.2,"sendChina":15.0,"survival30":95.0,"tests_total":16,"tests30":10,"all_dead":1,"unlock":{"Netflix":96.0,"ChatGPT":96.0,"YouTube Premium":85.0,"Disney+":100.0,"Gemini":54.0,"TikTok":92.0},"updated":"2026-12-14","snapshot":"2026-12-14"}},{"name":"雨燕云","cert":"已收录","ce":{"online_num":44,"online_den":50,"latency":90.0,"speed":106.6,"sendChina":14.0,"survival30":89.0,"tests_total":16,"tests30":4,"all_dead":3,"unlock":{"Netflix":100.0,"ChatGPT":84.0,"YouTube Premium":89.0,"Disney+":73.0,"Gemini":68.0,"TikTok":84.0},"updated":"2026-11-29","snapshot":"2026-11-29"}},{"name":"折花令","cert":"已收录","ce":{"online_num":25,"online_den":30,"latency":166.0,"speed":148.5,"sendChina":24.0,"survival30":75.0,"tests_total":10,"tests30":7,"unlock":{"Netflix":96.0,"ChatGPT":80.0,"YouTube Premium":76.0,"Disney+":100.0,"Gemini":76.0,"TikTok":80.0},"updated":"2026-11-30","snapshot":"2026-11-30"}},{"name":"极速Cloud","cert":"未认证","ce":{"online_num":49,"online_den":50,"latency":176.0,"speed":76.3,"sendChina":8.0,"unlock":{"Netflix":92.0,"ChatGPT":96.0,"YouTube Premium":90.0,"Disney+":80.0,"Gemini":67.0,"TikTok":98.0},"updated":"2026-12-13"}},{"name":"Matcha Network","cert":"未认证","ce":{"online_num":20,"online_den":20,"latency":66.0,"speed":131.2,"sendChina":10.0,"unlock":{"Netflix":100.0,"ChatGPT":80.0,"YouTube Premium":90.0,"Disney+":100.0,"Gemini":40.0,"TikTok":80.0},"updated":"2026-12-13"}},{"name":"◈ NIVA Network","cert":"未认证","ce":{"online_num":24,"online_den":24,"latency":102.0,"speed":108.2,"sendChina":8.0,"unlock":{"Netflix":100.0,"ChatGPT":96.0,"YouTube Premium":92.0,"Disney+":79.0,"Gemini":79.0,"TikTok":96.0},"updated":"2026-12-15"}},{"name":"免费节点雷达","cert":"未认证","ce":{"online_num":48,"online_den":50,"latency":243.0,"speed":38.0,"sendChina":4.0,"unlock":{"Netflix":96.0,"ChatGPT":94.0,"YouTube Premium":65.0,"Disney+":17.0,"Gemini":38.0,"TikTok":92.0},"updated":"2026-12-14"}},{"name":"三毛机场2.0","cert":"未认证","ce":{"online_num":25,"online_den":29,"latency":108.0,"speed":145.8,"sendChina":12.0,"unlock":{"Netflix":100.0,"ChatGPT":80.0,"YouTube Premium":88.0,"Disney+":48.0,"Gemini":64.0,"TikTok":80.0},"updated":"2026-12-15"}},{"name":"nvenix","cert":"未认证","ce":{"online_num":11,"online_den":12,"latency":109.0,"speed":48.6,"sendChina":55.0,"unlock":{"Netflix":100.0,"ChatGPT":91.0,"YouTube Premium":45.0,"Disney+":0.0,"Gemini":45.0,"TikTok":100.0},"updated":"2026-12-13"}},{"name":"轻舞云","cert":"未认证","ce":{"online_num":20,"online_den":20,"latency":87.0,"speed":173.1,"sendChina":30.0,"unlock":{"Netflix":95.0,"ChatGPT":100.0,"YouTube Premium":65.0,"Disney+":95.0,"Gemini":50.0,"TikTok":60.0},"updated":"2026-12-14"}},{"name":"ofoNET","cert":"未认证","ce":{"online_num":20,"online_den":20,"latency":98.0,"sendChina":0.0,"unlock":{"ChatGPT":100.0,"Gemini":100.0},"updated":"2026-12-13"}},{"name":"M考拉","cert":"未认证","ce":{"online_num":27,"online_den":31,"latency":72.0,"speed":96.5,"sendChina":4.0,"unlock":{"Netflix":100.0,"ChatGPT":67.0,"YouTube Premium":96.0,"Disney+":59.0,"Gemini":63.0},"updated":"2026-12-13"}},{"name":"HIMEMY","cert":"未认证","ce":{"online_num":21,"online_den":22,"latency":48.0,"speed":77.9,"sendChina":29.0,"unlock":{"Netflix":90.0,"ChatGPT":100.0,"YouTube Premium":81.0,"Disney+":76.0,"Gemini":62.0},"updated":"2026-12-13"}},{"name":"枫叶","cert":"未认证","ce":{"online_num":1,"online_den":1,"latency":113.0,"speed":166.8,"sendChina":0.0,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":100.0,"Disney+":100.0,"Gemini":100.0,"TikTok":100.0},"updated":"2026-12-15"}},{"name":"9527vpn","cert":"未认证","ce":{"online_num":21,"online_den":21,"latency":103.0,"speed":94.8,"sendChina":0.0,"unlock":{"Netflix":100.0,"ChatGPT":90.0,"YouTube Premium":100.0,"Disney+":52.0,"Gemini":90.0,"TikTok":95.0},"updated":"2026-12-13"}},{"name":"极速机场","cert":"未认证","ce":{"online_num":7,"online_den":8,"latency":112.0,"speed":46.9,"sendChina":86.0,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":14.0,"Disney+":100.0,"Gemini":14.0,"TikTok":100.0},"updated":"2026-12-13"}},{"name":"宝云","cert":"未认证","ce":{"online_num":2,"online_den":2,"latency":268.0,"speed":160.1,"sendChina":0.0,"unlock":{"Netflix":100.0,"ChatGPT":50.0,"YouTube Premium":100.0,"Disney+":100.0,"Gemini":50.0,"TikTok":50.0},"updated":"2026-12-13"}},{"name":"风帆 Sailing","cert":"未认证","ce":{"online_num":0,"online_den":28,"updated":"2026-12-13"}},{"name":"辉夜Proxy","cert":"未认证","ce":{"online_num":0,"online_den":14,"updated":"2026-12-13"}},{"name":"Mikasa 加速器","cert":"未认证","ce":{"online_num":38,"online_den":50,"latency":248.0,"speed":67.4,"sendChina":0.0,"unlock":{"Netflix":89.0,"ChatGPT":89.0,"YouTube Premium":87.0,"Disney+":55.0,"Gemini":53.0,"TikTok":87.0},"updated":"2026-12-13"}},{"name":"飞猪云","cert":"未认证","ce":{"online_num":49,"online_den":50,"latency":154.0,"speed":85.6,"sendChina":21.0,"unlock":{"Netflix":76.0,"ChatGPT":94.0,"YouTube Premium":73.0,"Disney+":73.0,"Gemini":76.0,"TikTok":80.0},"updated":"2026-12-15"}},{"name":"🐲神龙机场","cert":"未认证","ce":{"online_num":16,"online_den":19,"latency":102.0,"speed":162.2,"sendChina":0.0,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":94.0,"Disney+":94.0,"Gemini":94.0,"TikTok":100.0},"updated":"2026-12-15"}},{"name":"NCloud","cert":"未认证","ce":{"online_num":28,"online_den":47,"latency":114.0,"speed":114.3,"sendChina":54.0,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":46.0,"Disney+":82.0,"Gemini":18.0,"TikTok":64.0},"updated":"2026-12-14"}},{"name":"双鱼座","cert":"未认证","ce":{"online_num":8,"online_den":38,"latency":90.0,"speed":23.2,"sendChina":50.0,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":50.0,"Disney+":13.0,"Gemini":63.0,"TikTok":100.0},"updated":"2026-12-14"}},{"name":"宝可梦","cert":"未认证","ce":{"online_num":9,"online_den":19,"latency":76.0,"speed":67.6,"sendChina":0.0,"unlock":{"ChatGPT":89.0,"Gemini":89.0},"updated":"2026-12-14"}},{"name":"XFLASH","cert":"未认证","ce":{"online_num":0,"online_den":40,"updated":"2026-12-14"}},{"name":"AKY-JAPAN","cert":"未认证","ce":{"online_num":25,"online_den":32,"latency":290.0,"speed":12.7,"sendChina":24.0,"unlock":{"ChatGPT":76.0,"YouTube Premium":60.0,"Gemini":60.0,"TikTok":76.0},"updated":"2026-12-14"}},{"name":"肯の机","cert":"未认证","ce":{"online_num":3,"online_den":3,"latency":107.0,"speed":43.9,"sendChina":33.0,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":67.0,"Disney+":100.0,"Gemini":67.0,"TikTok":100.0},"updated":"2026-12-14"}},{"name":"裤佬自建","cert":"未认证","ce":{"online_num":29,"online_den":50,"latency":329.0,"speed":6.2,"sendChina":19.0,"unlock":{"Netflix":90.0,"ChatGPT":93.0,"YouTube Premium":31.0,"Disney+":52.0,"Gemini":7.0,"TikTok":97.0},"updated":"2026-12-14"}},{"name":"Yue.to | 悦通","cert":"未认证","ce":{"online_num":4,"online_den":5,"latency":109.0,"speed":165.6,"sendChina":25.0,"unlock":{"Netflix":100.0,"ChatGPT":100.0,"YouTube Premium":50.0,"Disney+":0.0,"Gemini":50.0,"TikTok":100.0},"updated":"2026-12-14"}},{"name":"网际快车","cert":"未认证","ce":{"online_num":31,"online_den":35,"latency":112.0,"speed":77.8,"sendChina":39.0,"unlock":{"Netflix":90.0,"ChatGPT":100.0,"YouTube Premium":55.0,"Disney+":45.0,"Gemini":100.0,"TikTok":84.0},"updated":"2026-12-14"}},{"name":"北美机场","cert":"未认证","ce":{"online_num":1,"online_den":4,"latency":172.0,"speed":106.7,"updated":"2026-12-14"}},{"name":"NaiU_Net","cert":"未认证","ce":{"online_num":0,"online_den":49,"updated":"2026-12-14"}},{"name":"瞬连","cert":"未认证","ce":{"online_num":21,"online_den":21,"latency":245.0,"speed":107.3,"sendChina":5.0,"unlock":{"Netflix":95.0,"ChatGPT":95.0,"YouTube Premium":86.0,"Disney+":81.0,"Gemini":81.0,"TikTok":100.0},"updated":"2026-12-14"}}];
+
+var METRICS = [
+{key:"online", label:"在线率", weight:25},
+{key:"stability", label:"稳定性", weight:20},
+{key:"latency", label:"延迟", weight:15},
+{key:"unlock", label:"不同服务解锁", weight:15, wide:true},
+{key:"sendChina", label:"送中率", weight:10},
+{key:"speed", label:"速度", weight:14},
+{key:"tests", label:"测试次数", weight:1}
+];
+function clamp(x){ return Math.max(0, Math.min(100, x));}
+/* 缺项不计入：哪家没有哪项，综合分就不算哪项、不按 0 分扣，权重按实际计入项重新归一。
+延迟、速度、测试次数两站测法与尺子不同（如翻墙中心延迟普遍 267 ms 起、测机场中位数约 100 ms），
+各按本站内名次换算成 0–100，不拿一站的原始值压另一站；百分比指标两站含义相同，按原值算。 */
+var PCT_KEYS={latency:true, speed:true, tests:true};
+function siteRaw(a, site, key){
+if(site==="gf"){ var g=a.gf; if(!g) return null;
+if(key==="latency") return g.latency;
+if(key==="speed") return g.speed;
+if(key==="tests") return g.tests;
+return null; }
+var c=a.ce; if(!c) return null;
+if(key==="latency") return c.latency!=null? c.latency: null;
+if(key==="speed") return c.speed!=null? c.speed: null;
+if(key==="tests") return c.tests_total? c.tests_total: null;
+return null;
+}
+var SITE_DIST={gf:{}, ce:{}};
+["gf","ce"].forEach(function(site){
+Object.keys(PCT_KEYS).forEach(function(key){
+var vals=[];
+AIRPORTS.forEach(function(a){ var v=siteRaw(a,site,key); if(v!=null) vals.push(v); });
+SITE_DIST[site][key]=vals;
+});
+});
+function percentileScore(site, key, raw){
+var vals=SITE_DIST[site][key]||[];
+if(!vals.length) return 0;
+var worse=0, equal=0;
+vals.forEach(function(v){
+if(v===raw) equal++;
+else if(key==="latency"? v>raw: v<raw) worse++;
+});
+return 100*(worse+0.5*equal)/vals.length;
+}
+function metricScore(key, raw, site){
+if(PCT_KEYS[key]&&site) return percentileScore(site,key,raw);
+if(key==="online"||key==="stability"||key==="unlock") return clamp(raw);
+if(key==="sendChina") return clamp(100 - raw*2);
+return clamp(raw);
+}
+function composite(metrics){
+var sum=0, wsum=0, basis=0;
+METRICS.forEach(function(m){
+var d = metrics[m.key];
+/* metrics 里没有的项直接跳过：不计入分子，也不计入权重分母 */
+if(d){ sum += (d.score!=null? d.score: metricScore(m.key, d.raw))*m.weight; wsum += m.weight; basis++;}
+});
+return {score: wsum? sum/wsum: 0, basis: basis};
+}
+function fmt(n){ return Math.round(n*10)/10; }
+function unlockAvg(u){
+var ks=Object.keys(u); var s=0;
+ks.forEach(function(k){s+=u[k];});
+return s/ks.length;
+}
+function unlockDisp(u){
+return Object.keys(u).map(function(k){return k+" "+fmt(u[k])+"%";}).join(" · ");
+}
+/* 单站指标：本站没有的指标不放进结果，综合分自然不算这一项 */
+function gfMetrics(a){
+var g=a.gf; if(!g) return {};
+/* 翻墙中心不提供在线率、解锁、送中率，这三项不计入 */
+return {
+latency:{raw:g.latency, v:g.latency+" ms", score:metricScore("latency",g.latency,"gf")},
+speed:{raw:g.speed, v:g.speedDisp, score:metricScore("speed",g.speed,"gf")},
+stability:{raw:g.stability, v:fmt(g.stability)+"%", score:metricScore("stability",g.stability,"gf")},
+tests:{raw:g.tests, v:g.tests+" 次", score:metricScore("tests",g.tests,"gf")}
+};
+}
+function ceMetrics(a){
+var c=a.ce; if(!c) return {};
+var m={};
+if(c.online_den){ var on=c.online_num/c.online_den*100;
+m.online={raw:on, v:c.online_num+"/"+c.online_den+" · "+fmt(on)+"%", sub:c.all_dead? "另有 "+c.all_dead+" 次整份订阅不通，未计入": null, score:metricScore("online",on,"ce")}; }
+/* 测机场的稳定性证据是 30 天存活率；没有这一项时不计入，不按 0 算 */
+if(c.survival30!=null) m.stability={raw:c.survival30, v:"30 天存活率 "+fmt(c.survival30)+"%", score:metricScore("stability",c.survival30,"ce")};
+if(c.latency!=null) m.latency={raw:c.latency, v:"中位数 "+c.latency+" ms", score:metricScore("latency",c.latency,"ce")};
+if(c.unlock){ var un=unlockAvg(c.unlock), unN=Object.keys(c.unlock).length;
+m.unlock={raw:un, v:unlockDisp(c.unlock), sub:unN<6? "按已测 "+unN+"/6 项均值，未测服务不计入": null, score:metricScore("unlock",un,"ce")}; }
+if(c.sendChina!=null) m.sendChina={raw:c.sendChina, v:"谷歌送中 "+fmt(c.sendChina)+"%", score:metricScore("sendChina",c.sendChina,"ce")};
+if(c.speed!=null) m.speed={raw:c.speed, v:"中位数 "+c.speed+" Mbps", score:metricScore("speed",c.speed,"ce")};
+if(c.tests_total) m.tests={raw:c.tests_total, v:"累计 "+c.tests_total+" 次检测", sub:c.tests30? "近 30 天 "+c.tests30+" 次": null, score:metricScore("tests",c.tests_total,"ce")};
+return m;
+}
+/* 稳定之选合并：两站都有同一指标取两站得分平均；只有一站有就只按那一站算；
+两站都没有的指标不放入结果，综合分不算这一项、不按 0 分扣。 */
+function mergeMetrics(a){
+var c=ceMetrics(a), g=gfMetrics(a), out={};
+METRICS.forEach(function(m){
+var k=m.key, cv=c[k], gv=g[k];
+if(cv&&gv){
+out[k]={raw:k==="speed"? Math.min(cv.raw,gv.raw): cv.raw,
+score:(cv.score+gv.score)/2,
+v:"测机场 "+cv.v+" · 翻墙中心 "+gv.v,
+sub:"两站都有该指标，取两站得分平均"+(k==="speed"? "；稳定门槛的速度仍取较低原始值": "")};
+} else if(cv||gv) out[k]=cv||gv;
+});
+return out;
+}
+function statusOf(a){
+var c=a.ce, g=a.gf;
+var online=c&&c.online_den?c.online_num/c.online_den*100:null;
+if((online!=null&&online<70)||(g&&g.stability<95)||(c&&c.survival30!=null&&c.survival30<50)) return "red";
+if((online!=null&&online<90)||(c&&c.survival30!=null&&c.survival30<85)||(c&&c.sendChina!=null&&c.sendChina>30)) return "amber";
+return "green";
+}
+var STATUS={green:["正常","green"],amber:["观察","amber"],red:["异常","red"]};
+function nbspUnits(text){
+return String(text).replace(/(\d(?:\.\d+)?) (?=(?:ms|MB\/s|KB\/s|Mbps|次|个|天|项|分|%))/g, "$1&nbsp;");
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function certTag(a){
+if(a.cert==="已收录") return '<span class="tag green">&#12304;已收录&#12305;</span>';
+if(a.cert==="未认证") return '<span class="tag amber">&#12304;未认证&#12305;</span>';
+return "";
+}
+function metricsHtml(metrics){
+var html='<dl class="metrics">';
+METRICS.forEach(function(m){
+var d=metrics[m.key];
+html+='<div'+(m.wide?' class="wide"':'')+'><dt>'+m.label+'</dt>';
+if(d){
+var s=d.score!=null? d.score: metricScore(m.key,d.raw);
+var cls=s>=75?"":(s>=50?"mid":"low");
+html+='<dd class="num">'+nbspUnits(esc(d.v))+(d.sub?'<span class="sub">'+nbspUnits(esc(d.sub))+'</span>':'')+'</dd>';
+html+='<div class="bar" aria-hidden="true"><i class="'+cls+'" style="width:'+Math.round(s)+'%"></i></div>';
+} else html+='<dd class="na">未提供 · 不计入综合分</dd>';
+html+='</div>';
+});
+return html+'</dl>';
+}
+/* 一句话判定：只用本家数据生成 */
+function verdictOf(a){
+var c=a.ce,g=a.gf,good=[],bad=[];
+var online=c&&c.online_den?c.online_num/c.online_den*100:null;
+if(online!=null){ if(online>=98)good.push("节点几乎全在线"); else if(online<70)bad.push("在线率只有 "+fmt(online)+"%"); else if(online<90)bad.push("在线率 "+fmt(online)+"% 偏低"); }
+if(g&&g.stability>=100)good.push("60 天稳定性 100%");
+if(g&&g.stability<95)bad.push("稳定性只有 "+fmt(g.stability)+"%");
+if(c&&c.survival30!=null){ if(c.survival30>93)good.push("30 天存活率 "+fmt(c.survival30)+"%"); else if(c.survival30<70)bad.push("30 天存活率只有 "+fmt(c.survival30)+"%"); }
+if(c&&c.unlock){var u=unlockAvg(c.unlock); if(u>=85)good.push("解锁全面"); else if(u<60)bad.push("解锁均值只有 "+fmt(u)+"%");}
+if(c&&c.sendChina!=null){ if(c.sendChina<=10)good.push("送中率低"); else if(c.sendChina>30)bad.push("送中率高达 "+fmt(c.sendChina)+"%"); }
+var spd=c&&c.speed!=null?c.speed:(g?g.speed:null);
+if(spd!=null){ if(spd>=80)good.push("速度快"); else if(spd<10)bad.push("速度很慢"); }
+var lat=c&&c.latency!=null?c.latency:(g?g.latency:null);
+if(lat!=null){ if(lat<=90)good.push("延迟低"); else if(lat>=500)bad.push("延迟高达 "+lat+" ms"); }
+var head=bad.length&&statusOf(a)==="red"?"<strong>异常，先别当主力。</strong>":(good.length>=3&&!bad.length?"<strong>各方面都稳。</strong>":(bad.length?"<strong>有短板，看清再用。</strong>":"<strong>中规中矩。</strong>"));
+var parts=[];
+if(good.length)parts.push("长处："+good.join("、"));
+if(bad.length)parts.push("短板："+bad.join("、"));
+return head+(parts.length?" "+parts.join("；")+"。":"");
+}
+function keyline(a, mode){
+var c=a.ce,g=a.gf,parts=[];
+if(mode==="gf"&&g)parts.push(g.rank?"原站第 "+g.rank+" 名":"原站无排名","稳定性 "+fmt(g.stability)+"%","速度 "+g.speedDisp,"延迟 "+g.latency+" ms","测试 "+g.tests+" 次");
+else if(mode==="ce"&&c){
+if(c.online_den)parts.push("在线 "+c.online_num+"/"+c.online_den);
+if(c.survival30!=null)parts.push("30 天存活 "+fmt(c.survival30)+"%");
+if(c.latency!=null)parts.push("延迟 "+c.latency+" ms");
+if(c.speed!=null)parts.push("速度 "+c.speed+" Mbps");
+if(c.updated)parts.push("更新 "+c.updated);
+} else {
+if(g&&c)parts.push("双站");
+else if(g)parts.push("翻墙中心单站 · "+(g.rank?"原站第 "+g.rank+" 名":"原站无排名"));
+else parts.push("测机场单站");
+if(c&&c.online_den)parts.push("在线 "+c.online_num+"/"+c.online_den);
+if(g)parts.push("稳定性 "+fmt(g.stability)+"%");
+else if(c&&c.survival30!=null)parts.push("30 天存活 "+fmt(c.survival30)+"%");
+if(c&&c.updated)parts.push("测机场更新 "+c.updated);
+}
+return parts.join(" · ");
+}
+/* 访问链接：2026-12-13 从家宽导航 jiakuan.link 页面卡片逐个取 href，按机场名称匹配。
+共匹配 13 家；名称变体已核对：linkcube/LinkCube、Bitz+Net/Bitz Net、
+精灵学院 Riolu.443/精靈學院、守候网络 SNTP/SNTP、◈ NIVA Network/NIVA Network。
+TAGMeta 与家宽导航的 TAG 不是同一家，不匹配。2026-12-15 补 TAG 本家：家宽导航老站分类条目
+https://jiakuan.link/tag（永久跳转页，目标站邀请码不带入）。未匹配到的不给链接，按钮灰色禁用。 */
+var VISIT_LINKS={
+"linkcube":"https://jiakuan.link/lc",
+"MESL":"https://jiakuan.link/mesl",
+"白月光":"https://jiakuan.link/byg",
+"Bitz+Net":"https://jiakuan.link/bitz",
+"SSONE":"https://jiakuan.link/ssone",
+"E-IX":"https://jiakuan.link/eix",
+"Just My Socks":"https://jiakuan.link/jms",
+"GLaDOS":"https://jiakuan.link/glados",
+"精灵学院 Riolu.443":"https://jiakuan.link/jlxy",
+"守候网络 SNTP":"https://jiakuan.link/sntp",
+"◈ NIVA Network":"https://jiakuan.link/niva",
+"仙路湾":"https://jiakuan.link/xlw",
+"网际快车":"https://jiakuan.link/wjkc",
+"TAG":"https://jiakuan.link/tag",
+/* 以下 2026-12-13 补：先在书签里按名匹配（优先永久官网/导航/跳转页，邀请码参数已去掉），
+书签没有的再上网核对永久官网；核不准的（七七、红海Pro兼容版、顺畅网络）不给链接。 */
+"iKuuu":"https://ikuuu.top/",
+"黑石":"https://heysocks.com/",
+"三毛机场":"https://xn--ehqx35aimmzwv.com/",
+"ssrdog":"https://dog8.hosbbq.com/",
+"猫猫云":"https://maomao.cloud/",
+"魔戒":"https://mojie.app/",
+"灯塔加速器":"https://www.dengta12.com/",
+"Kitty Network":"https://kitty.fo/",
+"鹿语云":"https://luyuyun.com/",
+"一元机场":"https://cloud.xn--4gq62f52gdss.asia/",
+"YkkCloud":"https://panel.ykkk.best/",
+"FlyBit":"https://www.fastfastfast.buzz/",
+"CoCoDuck 小黄鸭":"https://www.cocoduck.site/",
+"GW树洞":"https://helloshudong.com/",
+"WgetCloud":"http://wgetcloud.ltd/",
+"365VPN":"https://365vpn.org/",
+"nano":"https://nanocloudair.github.io/NanoCloud",
+"苏菲家宽":"https://sufe.us/",
+"飞鸟":"https://flyingbird.cc/",
+"吹雪云":"https://xn--9kqs1lo79d.com/",
+"良心云":"https://xn--9kqz23b19z.com/",
+"赔钱机场":"https://pqjc.site/",
+"GreatFireVPN":"https://greatfirevpn.com/",
+"丛雨云":"https://congyu.moe/",
+"Matcha Network":"https://matcha.ltd/",
+"一元中转":"https://wwfe.yyzz.club/",
+"凌云":"https://www.ly520.me/",
+"海豚岛":"https://htdvpn.com/",
+"大机场 Big Airport":"https://bigairport-mirror.com/",
+"飞鸟云":"https://feiniaoyun.xyz/",
+"特价机场":"https://xn--6nq44rc0n82k.com/",
+"三毛机场2.0":"https://smjc2.com/",
+"雨燕云":"https://yuyan.online/",
+"Taffy Cloud 永雏塔菲":"https://taffy.cloud/",
+"nvenix":"https://www.nvenix.lol/",
+"一分机场":"https://xn--4gqx1hgtfdmt.com/",
+"SkyLinX":"https://portal.skylinx.org/",
+"TTCLOUD":"https://ttcloud.site/",
+"闪连":"https://flashlink-vpn.com/"
+};
+function visitBtnHtml(a){
+var arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
+var url=VISIT_LINKS[a.name];
+if(url)return '<a class="visit-btn" href="'+url+'" target="_blank" rel="noopener noreferrer" aria-label="访问 '+esc(a.name)+'官网" title="打开官网或导航页">访问'+arrow+'</a>';
+return '<button type="button" class="visit-btn is-disabled" disabled aria-label="访问 '+esc(a.name)+'：暂未找到官网" title="暂未找到官网">访问'+arrow+'</button>';
+}
+function rowHtml(a, opts){
+var comp=composite(opts.metrics);
+var st=STATUS[statusOf(a)];
+return '<div class="card-wrap filterable" data-name="'+esc(a.name.toLowerCase())+'" data-cert="'+(a.cert||"")+'">'
++'<details class="rowd"'+(opts.open?" open":"")+'>'
++'<summary>'
++(opts.rankLabel?'<span class="rank num">'+opts.rankLabel+'</span>':"")
++'<span class="rname" translate="no">'+esc(a.name)+'</span>'+certTag(a)
++'<span class="tag '+st[1]+'">'+st[0]+'</span>'
++(opts.extraTag||"")
++'<span class="keyline num">'+nbspUnits(esc(opts.keyline))+'</span>'
++'<span class="rscore num">'+Math.round(comp.score)+'<small>&nbsp;分 · 依据 '+comp.basis+'&nbsp;项</small></span>'
++'<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><polyline points="'+(opts.open?"4.5,8.5 12,15.5 19.5,8.5":"4.5,15.5 12,8.5 19.5,15.5")+'"/></svg></span>'
++'</summary>'
++'<div class="body">'
++(opts.reason?'<p class="reason">'+opts.reason+'</p>':"")
++'<p class="oneline">'+nbspUnits(opts.verdict)+'</p>'
++metricsHtml(opts.metrics)
++'</div></details>'
++visitBtnHtml(a)
++'</div>';
+}
+/* 稳定之选：30 天存活率 >93% 直接收录（正好 93% 不算）；其余按同一套无短板门槛判定。
+认证状态（已收录 / 未认证）只作标识，绝不作为不入选的理由：未认证机场
+表现与稳定性达标同样入选；只有单次表现好、尚无稳定性证据的先观察。
+stableFails 列出全部已测出的短板：存活率收录的也照样标注，不藏短板。 */
+function stableFails(a){
+var c=a.ce,g=a.gf,fails=[];
+var comp=composite(mergeMetrics(a));
+var gfOk=g&&g.stability>=100;
+var ceOk=c&&c.survival30!=null&&c.survival30>93;
+if(g&&c&&c.survival30!=null){
+if(!(gfOk&&ceOk))fails.push("双站稳定不一致：翻墙中心稳定性 "+fmt(g.stability)+"%，测机场 30 天存活率 "+fmt(c.survival30)+"%");
+} else if(!gfOk&&!ceOk){
+if(c&&c.survival30!=null)fails.push("30 天存活率 "+fmt(c.survival30)+"%，未高于 93% 门槛");
+else if(g)fails.push("稳定性 "+fmt(g.stability)+"%，未满分");
+else fails.push("尚无稳定性证据，先观察");
+}
+if(c&&c.online_den){
+var on=c.online_num/c.online_den*100;
+if(on<95)fails.push("在线率 "+fmt(on)+"%（"+c.online_num+"/"+c.online_den+"），低于 95% 门槛");
+}
+var sample=(g&&g.tests>=30)||(c&&c.tests_total>=30);
+if(!sample){var sampleParts=[];if(g)sampleParts.push("翻墙中心测试 "+g.tests+" 次");if(c&&c.tests_total)sampleParts.push("测机场累计 "+c.tests_total+" 次检测");fails.push("样本偏薄："+(sampleParts.length?sampleParts.join("，"):"尚无累计测试次数")+"，未达 30 次");}
+if(c&&c.unlock){var u=unlockAvg(c.unlock); if(u<75)fails.push("解锁均值 "+fmt(u)+"%，低于 75% 门槛");}
+if(c&&c.sendChina!=null&&c.sendChina>15)fails.push("送中率 "+fmt(c.sendChina)+"%，高于 15% 门槛");
+var m=mergeMetrics(a);
+if(m.speed&&m.speed.raw<20)fails.push("保守速度 "+fmt(m.speed.raw)+" Mbps，低于 20 Mbps 门槛");
+if(comp.score<70)fails.push("综合分 "+Math.round(comp.score)+"，低于 70 门槛");
+return fails;
+}
+function stableReason(a,fails){
+var c=a.ce,g=a.gf,parts=[];
+if(c&&c.survival30!=null&&c.survival30>93&&fails&&fails.length){
+return "<strong>入选理由：</strong>30 天存活率 "+fmt(c.survival30)+"%，高于 93%，按存活率直接收录。仍有短板："+esc(fails.join("；"))+"。";
+}
+if(g)parts.push((g.rank?"翻墙中心第 "+g.rank+" 名":"翻墙中心无排名")+"、稳定性 "+fmt(g.stability)+"%、测试 "+g.tests+" 次");
+if(c&&c.online_den)parts.push("测机场在线 "+c.online_num+"/"+c.online_den+(c.survival30!=null?"、30 天存活率 "+fmt(c.survival30)+"%":""));
+if(g&&c)parts.push("双站都达标");
+var missing=[];
+if(!c)missing.push("在线、解锁、送中");
+return "<strong>入选理由：</strong>"+parts.join("；")+"，门槛项无短板"+(missing.length? "；"+missing.join("、")+"未提供，不计入判定": "")+"。";
+}
+/* 稳定之选完整候选池（入选 26 家），排序与取前 25 在下方统一处理 */
+var stablePassItems=(function(){
+var judged=AIRPORTS.map(function(a){
+return {a:a,fails:stableFails(a)};
+});
+function stablePass(x){
+return x.fails.length===0||(x.a.ce&&x.a.ce.survival30!=null&&x.a.ce.survival30>93);
+}
+return judged.filter(stablePass).map(function(x,i){
+var metrics=mergeMetrics(x.a);
+return {a:x.a,fails:x.fails,metrics:metrics,comp:composite(metrics),mode:"stable",index:i};
+});
+})();
+
+/* 测试项排序与搜索：过滤部件每个板块一份，放在该板块机场卡片正上方。
+三个搜索框都是全局搜索，不限定在所在分类：共用同一个搜索词，
+任一处输入都同时搜索翻墙中心、测机场、稳定之选三个分类的完整候选池，
+结果按三组同时显示在当前搜索框下方，每组标明匹配数量，
+无匹配的组明确写无匹配；同名机场在不同组各保留对应卡片。
+搜索不受每榜前 25 限制，各组按该板块当前排序项和方向排列；
+无搜索词时每榜排序后只显示前 25 家。
+点清除 X 或删空搜索词退出全局结果，回到搜索前的分类视图，排序状态保留。
+排序状态每个板块各自保留，互不影响。
+测试项只显示该机构实际提供的指标：翻墙中心没有在线率、送中率、解锁，
+就不显示这三项；测机场与稳定之选（两站综合）显示全部八项，
+其中测机场的稳定性对应 30 天存活率。某板块的排序项若不在它显示的
+测试项里，回到综合分，不留下无对应按钮的排序状态。
+点新测试项先按更优方向排：延迟、送中率从低到高，其余从高到低；
+再点当前选中的测试项，在正序与倒序之间切换，按钮箭头显示当前方向
+（↓ 从高到低，↑ 从低到高）。
+当前榜单没有的测试项不硬凑数据：缺该项的机场无论正序倒序都排在
+有数据者之后，不按 0 处理；同值或同为缺项时按综合分从高到低、
+再按候选池原顺序，保证结果稳定可预期。 */
+var SORT_OPTIONS=[
+{key:"score",label:"综合分",better:"desc"},
+{key:"online",label:"在线率",better:"desc"},
+{key:"latency",label:"延迟",better:"asc"},
+{key:"stability",label:"稳定性",better:"desc"},
+{key:"sendChina",label:"送中率",better:"asc"},
+{key:"speed",label:"速度",better:"desc"},
+{key:"unlock",label:"解锁",better:"desc"},
+{key:"tests",label:"测试次数",better:"desc"}
+];
+function normName(s){return s.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g,"");}
+function sortValue(item,key){
+if(key==="score")return item.comp.score;
+/* 稳定之选的测试次数取两站较多的一站：样本量看的是任一站的证据量，
+与入选门槛「任一站测试 ≥30 次」同一口径；单站榜只用本站数据。 */
+if(key==="tests"&&item.mode==="stable"){
+var vals=[];
+if(item.a.gf)vals.push(item.a.gf.tests);
+if(item.a.ce&&item.a.ce.tests_total)vals.push(item.a.ce.tests_total);
+return vals.length?Math.max.apply(null,vals):null;
+}
+var d=item.metrics[key];
+return d?d.raw:null;
+}
+function compareItems(x,y,sort){
+var vx=sortValue(x,sort.key),vy=sortValue(y,sort.key);
+if(vx==null&&vy!=null)return 1;
+if(vx!=null&&vy==null)return -1;
+if(vx!=null&&vy!=null&&vx!==vy)return sort.dir==="desc"?vy-vx:vx-vy;
+if(y.comp.score!==x.comp.score)return y.comp.score-x.comp.score;
+return x.index-y.index;
+}
+function makeItems(list,mode){
+return list.map(function(a,i){
+var metrics=mode==="gf"?gfMetrics(a):ceMetrics(a);
+return {a:a,metrics:metrics,comp:composite(metrics),mode:mode,index:i};
+});
+}
+/* allowed 是该板块显示的测试项，与页面上该板块的排序按钮一一对应；
+sort 是该板块自己的排序状态，三个板块互不影响。 */
+var ALL_SORT_KEYS=SORT_OPTIONS.map(function(o){return o.key;});
+var POOLS=[
+{id:"greatfire",label:"翻墙中心",mount:"greatfire-cards",mode:"gf",defaultOpen:0,allowed:["score","latency","stability","speed","tests"],sort:{key:"score",dir:"desc"},items:makeItems(AIRPORTS.filter(function(a){return a.gf;}),"gf")},
+{id:"cejichang",label:"测机场",mount:"cejichang-cards",mode:"ce",defaultOpen:0,allowed:ALL_SORT_KEYS,sort:{key:"score",dir:"desc"},items:makeItems(AIRPORTS.filter(function(a){return a.ce;}),"ce")},
+{id:"stable",label:"稳定之选",mount:"stable-cards",mode:"stable",defaultOpen:0,allowed:ALL_SORT_KEYS,sort:{key:"score",dir:"desc"},items:stablePassItems}
+];
+var poolByMount={};
+POOLS.forEach(function(pool){poolByMount[pool.mount]=pool;});
+/* 当前排序项不在该板块显示的测试项里时回到综合分，
+不留下没有对应按钮的排序状态。 */
+function ensurePoolSort(pool){
+if(pool.allowed.indexOf(pool.sort.key)===-1)pool.sort={key:"score",dir:"desc"};
+return pool.sort;
+}
+var countEl=document.getElementById("count");
+var numberFormat=new Intl.NumberFormat("zh-CN");
+/* 实际排名：按该板块当前排序项和方向，把完整候选池全部排一遍，
+每家的位置就是它的实际名次。搜索只决定显示哪几家，不重新编号：
+某家在完整池里第 40，搜到它就显示 #40，哪怕它是唯一匹配。
+三个分组各自按自己榜的完整池算，同名机场在不同榜显示各自名次；
+搜索结果顺序仍按实际名次先后（即完整池排序后的先后）。 */
+function rankedPool(pool){
+var sort=ensurePoolSort(pool);
+var ordered=pool.items.slice().sort(function(x,y){return compareItems(x,y,sort);});
+var ranks=new Map();
+ordered.forEach(function(item,i){ranks.set(item,i+1);});
+return {ordered:ordered,ranks:ranks};
+}
+function renderPool(pool,q){
+var mount=document.getElementById(pool.mount);
+/* 重排前记下已展开的卡片，重排后保持展开状态，不打断正在看的详情；
+首次渲染没有旧卡片，三榜全部默认收起，第一张不自动展开。 */
+var openNames=null;
+if(mount.children.length){
+openNames={};
+mount.querySelectorAll(".card-wrap").forEach(function(el){
+var d=el.querySelector("details.rowd");
+if(d&&d.open)openNames[el.getAttribute("data-name")]=true;
+});
+}
+var ranked=rankedPool(pool);
+var matched=ranked.ordered.filter(function(item){
+return !q||normName(item.a.name).indexOf(q)!==-1;
+});
+var shown=matched.slice(0,25);
+mount.innerHTML=shown.map(function(x,i){
+return rowHtml(x.a,{
+metrics:x.metrics,
+rankLabel:"#"+ranked.ranks.get(x),
+keyline:keyline(x.a,pool.mode),
+verdict:verdictOf(x.a),
+reason:pool.mode==="stable"?stableReason(x.a,x.fails):null,
+open:openNames?!!openNames[x.a.name.toLowerCase()]:i<pool.defaultOpen
+});
+}).join("");
+var sec=mount.closest("section.panel");
+var empty=sec?sec.querySelector(".empty"):null;
+if(empty)empty.hidden=shown.length>0;
+}
+/* 三个搜索框都是全局搜索、共用同一个搜索词：searchQuery 是唯一真值，
+任一处输入或清除都同步到另外两处，清除 X 随有无内容出现或隐藏。
+输入搜索词后进入全局结果状态：结果容器移到当前搜索框下方，
+三个分类的结果同时按组显示（全量匹配、不受前 25 限制），
+普通榜单暂时收起，避免同一批卡片出现两遍；
+当前搜索框本身不移动、不重建，输入过程中焦点与页面位置保持不动。
+清除或删空后退出全局结果，恢复普通榜单并回到搜索前的分类视图。 */
+var searchQuery="";
+var searchInputs=Array.prototype.slice.call(document.querySelectorAll(".search-input"));
+var globalResultsEl=document.getElementById("global-results");
+var globalSearchActive=false;
+var preSearchCategory=null;
+/* 分类切换函数在下方导航段定义，定义好后挂到这里，
+退出全局搜索时用它回到搜索前的分类视图。 */
+var switchToCategory=null;
+function syncSearchUI(){
+searchInputs.forEach(function(input){
+if(input.value!==searchQuery)input.value=searchQuery;
+var form=input.closest("form.search");
+var clear=form?form.querySelector(".search-clear"):null;
+if(clear)clear.hidden=!searchQuery;
+});
+}
+function currentQuery(){return normName(searchQuery.trim());}
+function renderAll(){
+var q=currentQuery();
+POOLS.forEach(function(pool){renderPool(pool,q);});
+if(!q)countEl.textContent="";
+}
+/* 全局结果：三组依次为翻墙中心、测机场、稳定之选，
+每组在完整候选池里匹配、按该板块当前排序排列、全部显示；
+名次显示该家在所属榜完整候选池中的实际排名（见 rankedPool），
+不按搜索匹配结果重新从 1 编号，结果顺序仍按实际名次先后。
+重排前记下已展开的卡片（按组+名称），打字过程中不收起正在看的详情。 */
+function renderGlobal(q){
+var openKeys={};
+globalResultsEl.querySelectorAll(".global-group").forEach(function(group){
+var poolId=group.getAttribute("data-pool");
+group.querySelectorAll(".card-wrap").forEach(function(el){
+var d=el.querySelector("details.rowd");
+if(d&&d.open)openKeys[poolId+":"+el.getAttribute("data-name")]=true;
+});
+});
+var counts=[];
+globalResultsEl.innerHTML=POOLS.map(function(pool){
+var ranked=rankedPool(pool);
+var matched=ranked.ordered.filter(function(item){
+return normName(item.a.name).indexOf(q)!==-1;
+});
+counts.push(pool.label+" "+matched.length+" 家");
+var body=matched.length?matched.map(function(x){
+return rowHtml(x.a,{
+metrics:x.metrics,
+rankLabel:"#"+ranked.ranks.get(x),
+keyline:keyline(x.a,pool.mode),
+verdict:verdictOf(x.a),
+reason:pool.mode==="stable"?stableReason(x.a,x.fails):null,
+open:!!openKeys[pool.id+":"+x.a.name.toLowerCase()]
+});
+}).join(""):'<div class="empty global-empty"><p>无匹配</p></div>';
+return '<div class="global-group" id="global-'+pool.id+'" data-pool="'+pool.id+'" tabindex="-1">'
++'<div class="global-group-head"><h3>'+pool.label+'</h3>'
++'<span class="gcount num">'+matched.length+' 家匹配</span></div>'
++body+'</div>';
+}).join("");
+countEl.textContent="全局搜索结果："+counts.join("、");
+}
+function enterGlobalSearch(sourceInput){
+if(globalSearchActive)return;
+var sec=sourceInput?sourceInput.closest("section.panel"):null;
+if(!sec)sec=document.getElementById(POOLS[0].id);
+preSearchCategory=sec.id;
+var form=sourceInput?sourceInput.closest("form.search"):null;
+var toolbar=sec.querySelector(".toolbar");
+/* 记下搜索框在视口中的位置，收起普通榜单后按差值补偿滚动，
+搜索框停在原处，页面不跳、焦点不丢。 */
+var beforeTop=form?form.getBoundingClientRect().top:null;
+if(toolbar&&toolbar.parentNode)toolbar.parentNode.insertBefore(globalResultsEl,toolbar.nextSibling);
+POOLS.forEach(function(pool){
+var panel=document.getElementById(pool.id);
+if(panel&&panel!==sec)panel.hidden=true;
+});
+sec.querySelectorAll(".panel-head,.accumulating,.subhead").forEach(function(el){el.hidden=true;});
+POOLS.forEach(function(pool){
+var mount=document.getElementById(pool.mount);
+if(mount)mount.hidden=true;
+});
+sec.querySelectorAll(".empty").forEach(function(el){el.hidden=true;});
+globalResultsEl.hidden=false;
+globalSearchActive=true;
+if(form&&beforeTop!=null){
+var delta=form.getBoundingClientRect().top-beforeTop;
+if(delta)window.scrollBy(0,delta);
+}
+}
+function exitGlobalSearch(){
+if(!globalSearchActive)return;
+globalSearchActive=false;
+globalResultsEl.hidden=true;
+globalResultsEl.innerHTML="";
+POOLS.forEach(function(pool){
+var panel=document.getElementById(pool.id);
+if(panel)panel.hidden=false;
+var mount=document.getElementById(pool.mount);
+if(mount)mount.hidden=false;
+});
+document.querySelectorAll("section.panel .panel-head,section.panel .accumulating,section.panel .subhead").forEach(function(el){el.hidden=false;});
+renderAll();
+/* 回到搜索前的分类视图：定位与高亮都走分类切换那一套，
+排序状态没有动过，恢复后仍是搜索前的排序。 */
+if(switchToCategory&&preSearchCategory)switchToCategory(preSearchCategory,false,true);
+preSearchCategory=null;
+}
+function setSearchQuery(value,sourceInput){
+searchQuery=value;
+syncSearchUI();
+var q=currentQuery();
+if(q){
+if(!globalSearchActive)enterGlobalSearch(sourceInput);
+renderGlobal(q);
+}else if(globalSearchActive){
+exitGlobalSearch();
+}else{
+renderAll();
+}
+}
+document.querySelectorAll("form.search").forEach(function(form){
+form.addEventListener("submit",function(event){event.preventDefault();});
+var input=form.querySelector(".search-input");
+var clear=form.querySelector(".search-clear");
+if(input)input.addEventListener("input",function(){setSearchQuery(input.value,input);});
+/* 清除 X：清空共用搜索词、退出全局结果、回到搜索前的分类视图，
+保留各板块当前排序，焦点回到这个搜索框且不带动页面滚动。 */
+if(clear)clear.addEventListener("click",function(){
+setSearchQuery("",input);
+if(input)input.focus({preventScroll:true});
+});
+});
+document.querySelectorAll(".clear-filter").forEach(function(button){
+button.addEventListener("click",function(){
+var sec=button.closest("section.panel");
+var input=sec?sec.querySelector(".search-input"):null;
+setSearchQuery("",input);
+if(input)input.focus({preventScroll:true});
+});
+});
+/* 排序按钮：选中态、方向箭头与无障碍说明随所属板块的排序状态同步 */
+var sortChips=Array.prototype.slice.call(document.querySelectorAll(".chip[data-sort]"));
+function dirLabel(dir){return dir==="desc"?"从高到低":"从低到高";}
+function chipPool(chip){
+var toolbar=chip.closest(".toolbar");
+return toolbar?poolByMount[toolbar.getAttribute("data-pool")]:null;
+}
+function updateSortButtons(){
+sortChips.forEach(function(chip){
+var pool=chipPool(chip);
+if(!pool)return;
+var sort=ensurePoolSort(pool);
+var key=chip.getAttribute("data-sort");
+var label=chip.getAttribute("data-label");
+var opt=null;
+SORT_OPTIONS.forEach(function(o){if(o.key===key)opt=o;});
+var active=key===sort.key;
+chip.classList.toggle("active",active);
+chip.setAttribute("aria-pressed",active?"true":"false");
+var arrow=chip.querySelector(".sort-arrow");
+if(arrow)arrow.textContent=active?(sort.dir==="desc"?"↓":"↑"):"";
+chip.setAttribute("aria-label",active
+?"按"+label+"排序，当前"+dirLabel(sort.dir)+"，再点切换为"+dirLabel(sort.dir==="desc"?"asc":"desc")
+:"按"+label+"排序，"+dirLabel(opt?opt.better:"desc"));
+});
+}
+sortChips.forEach(function(chip){
+chip.addEventListener("click",function(){
+var pool=chipPool(chip);
+if(!pool)return;
+var sort=ensurePoolSort(pool);
+var key=chip.getAttribute("data-sort");
+if(pool.allowed.indexOf(key)===-1)return;
+if(key===sort.key){
+sort.dir=sort.dir==="desc"?"asc":"desc";
+}else{
+var opt=null;
+SORT_OPTIONS.forEach(function(o){if(o.key===key)opt=o;});
+sort.key=key;
+sort.dir=opt?opt.better:"desc";
+}
+updateSortButtons();
+/* 只重排本板块：其他板块的排序与已展开卡片不受影响。
+全局搜索状态下重排对应分组，三组结果仍同时显示。 */
+if(globalSearchActive)renderGlobal(currentQuery());
+else renderPool(pool,currentQuery());
+});
+});
+/* 横滑按钮行时手指拖动不算点按：拖动距离明显就吞掉随后的点击，
+免得滑完行顺带改了排序。分类滑动手势另在下方排除整个过滤部件。 */
+document.querySelectorAll(".chips").forEach(function(chipsEl){
+var chipTouchX=null,chipDragged=false;
+chipsEl.addEventListener("touchstart",function(event){
+chipTouchX=event.touches.length===1?event.touches[0].clientX:null;
+chipDragged=false;
+},{passive:true});
+chipsEl.addEventListener("touchmove",function(event){
+if(chipTouchX!=null&&event.touches.length===1&&Math.abs(event.touches[0].clientX-chipTouchX)>10)chipDragged=true;
+},{passive:true});
+chipsEl.addEventListener("click",function(event){
+if(chipDragged){
+event.preventDefault();
+event.stopPropagation();
+chipDragged=false;
+}
+},true);
+});
+syncSearchUI();
+updateSortButtons();
+renderAll();
+
+/* 悬浮导航高亮：选中底色是滑块，量着目标选项的位置和宽度滑过去。
+首次落位、窗口尺寸变化、字体加载完都直接对齐不动画；
+切换时按滑动距离定时长，文字变色延迟到滑块大致到站。 */
+var links={};
+document.querySelectorAll("nav.toc a").forEach(function(a){
+links[a.getAttribute("href").slice(1)]=a;
+});
+var tocNav=document.querySelector("nav.toc");
+var tocThumb=tocNav?tocNav.querySelector(".toc-thumb"):null;
+/* 分类顺序固定：翻墙中心 → 测机场 → 稳定之选。当前分类只认这个
+显式状态，不按滚动位置推算：页面顶部（标题区）推算会得到「无分类」，
+搜索筛选后板块变短时推算又可能跨过相邻分类，都会造成停住或跳切。
+高亮、滑块、点按钮、滑动切换、手动滚动的观察器都只经 setActiveLink
+更新这一个状态，保证四者永远一致。 */
+var categoryOrder=["greatfire","cejichang","stable"];
+var currentCategoryIndex=0;
+var suppressObserverUntil=0;
+var thumbX=null,thumbTimer=null;
+function placeThumb(link,animate){
+if(!tocNav||!tocThumb||!link)return;
+var x=link.offsetLeft,w=link.offsetWidth;
+if(!animate||thumbX===null){
+tocNav.classList.add("no-anim");
+tocThumb.style.width=w+"px";
+tocThumb.style.transform="translateX("+x+"px)";
+tocNav.classList.add("has-thumb");
+void tocThumb.offsetWidth;
+tocNav.classList.remove("no-anim");
+}else{
+var dist=Math.abs(x-thumbX);
+var dur=Math.round(Math.min(540,Math.max(300,280+dist*1.1)));
+tocNav.style.setProperty("--thumb-dur",dur+"ms");
+tocNav.style.setProperty("--thumb-delay",Math.round(dur*0.38)+"ms");
+tocThumb.style.width=w+"px";
+tocThumb.style.transform="translateX("+x+"px)";
+if(thumbTimer)clearTimeout(thumbTimer);
+thumbTimer=setTimeout(function(){
+tocNav.style.setProperty("--thumb-delay","0ms");
+},dur+220);
+}
+thumbX=x;
+}
+function setActiveLink(id,animate){
+var idx=categoryOrder.indexOf(id);
+if(idx!==-1)currentCategoryIndex=idx;
+Object.keys(links).forEach(function(key){
+var current=key===id;
+links[key].classList.toggle("active",current);
+if(current)links[key].setAttribute("aria-current","true");
+else links[key].removeAttribute("aria-current");
+});
+placeThumb(links[id],animate);
+}
+function realignThumb(){
+var current=tocNav?tocNav.querySelector("a.active"):null;
+if(current)placeThumb(current,false);
+}
+window.addEventListener("resize",realignThumb);
+window.addEventListener("load",realignThumb);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(realignThumb);
+if("IntersectionObserver" in window){
+var observer=new IntersectionObserver(function(entries){
+/* 点按钮或滑动触发的定位滚动期间不让观察器改判当前分类：
+目标板块已由 switchTo 定好，观察器在落点附近可能短暂看到
+相邻板块，改判会让下一次滑动从错误位置出发、看起来像跳切。
+手动竖向滚动不受影响，仍由观察器同步高亮与当前分类。 */
+if(Date.now()<suppressObserverUntil)return;
+/* 全局搜索状态下普通板块收起、结果分组不在观察范围内，
+手动滚动不改判当前分类；点顶部分类按钮或左右滑只滚动到对应分组。 */
+if(globalSearchActive)return;
+entries.forEach(function(entry){
+if(entry.isIntersecting)setActiveLink(entry.target.id,true);
+});
+},{rootMargin:"-30% 0px -60% 0px"});
+Object.keys(links).forEach(function(id){
+var sec=document.getElementById(id);
+if(sec)observer.observe(sec);
+});
+}
+/* 初始分类：地址带分类锚点就用它，否则停在最左侧的翻墙中心，
+高亮与滑块从一开始就落位，第一次左滑必然进测机场。 */
+var initialCategory=window.location.hash.slice(1);
+setActiveLink(categoryOrder.indexOf(initialCategory)!==-1?initialCategory:categoryOrder[0],false);
+
+/* 切换上方选项（点按按钮或移动端左右滑动）：直接定位，不滑动页面，只带一点轻微淡入 */
+(function(){
+if(document.documentElement.dataset.hatchView==="widget")return;
+var order=categoryOrder.filter(function(id){return links[id]&&document.getElementById(id);});
+function switchTo(id,focus,push){
+var sec=document.getElementById(id);
+if(!sec||!links[id])return false;
+/* 全局搜索状态下点分类按钮或左右滑：只滚动到对应结果分组，
+不退出搜索、不隐藏其他分组。 */
+var group=globalSearchActive?document.getElementById("global-"+id):null;
+if(globalSearchActive&&!group)return false;
+suppressObserverUntil=Date.now()+700;
+setActiveLink(id,true);
+/* 直接定位：信息框（全局搜索时为分组标题）顶部停在悬浮切换按钮底边下方 24px，
+三个板块一致，不贴住、不被遮住、也不留过大空白。
+按按钮实际位置量，安全区和按钮高度变化都不影响。 */
+sec.classList.remove("panel-enter");
+var nav=document.querySelector("nav.toc");
+var head=group?(group.querySelector(".global-group-head")||group):(sec.querySelector(".panel-head")||sec);
+var navBottom=nav?nav.getBoundingClientRect().bottom:64;
+var targetY=window.scrollY+head.getBoundingClientRect().top-navBottom-24;
+window.scrollTo(0,Math.max(0,targetY));
+if(push!==false&&window.history&&history.pushState)history.pushState(null,"","#"+id);
+if(focus)(group||sec).focus({preventScroll:true});
+if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+sec.classList.remove("panel-enter");
+void sec.offsetWidth;
+sec.classList.add("panel-enter");
+sec.addEventListener("animationend",function(){sec.classList.remove("panel-enter");},{once:true});
+}
+return true;
+}
+/* 只走相邻一步、两端停住：越界直接不切换，不循环、不跨级。 */
+function goTo(idx){
+if(idx<0||idx>=order.length)return false;
+return switchTo(order[idx]);
+}
+/* 供上方搜索段在退出全局搜索时回到搜索前的分类视图 */
+switchToCategory=switchTo;
+Object.keys(links).forEach(function(id){
+links[id].addEventListener("click",function(event){
+event.preventDefault();
+switchTo(id,event.detail===0);
+});
+});
+window.addEventListener("hashchange",function(){
+var id=window.location.hash.slice(1);
+if(order.indexOf(id)!==-1)switchTo(id,false,false);
+});
+/* 左右滑动切换分类，方向严格按手指移动方向：
+手指在页面中向左滑（dx<0）→ 切到当前分类右侧相邻的下一个分类；
+手指在页面中向右滑（dx>0）→ 切到当前分类左侧相邻的上一个分类。
+顺序固定翻墙中心、测机场、稳定之选；一次滑动只走一步，
+最左侧右滑停在翻墙中心，最右侧左滑停在稳定之选，不循环。
+竖向滚动（纵向位移占主导）不触发；搜索框等输入区域内滑动不触发；
+过滤部件（.toolbar，含搜索框、清除 X 与横滑排序行）内起手也不触发，
+横滑只滚排序按钮行，操作搜索框和点清除按钮都不切分类；
+屏幕左右边缘 24px 内起手不触发，留给系统返回手势。 */
+var startX=0,startY=0,startTime=0,tracking=false,suppressClickUntil=0;
+document.addEventListener("touchstart",function(event){
+tracking=false;
+if(event.touches.length!==1)return;
+var touch=event.touches[0];
+if(touch.clientX<24||touch.clientX>window.innerWidth-24)return;
+var el=event.target;
+if(el&&typeof el.closest==="function"&&el.closest("input,textarea,select,[contenteditable='true'],.visit-btn,.test-airport-btn,.toolbar"))return;
+startX=touch.clientX;startY=touch.clientY;startTime=Date.now();tracking=true;
+},{passive:true});
+/* 横向意图一明确就接管手势：阻止浏览器把横向拖动当成历史
+前进/后退或横向滚动。纵向占主导时不拦截，竖向滚动照常。 */
+document.addEventListener("touchmove",function(event){
+if(!tracking||event.touches.length!==1)return;
+var touch=event.touches[0];
+var dx=touch.clientX-startX;
+var dy=touch.clientY-startY;
+if(Math.abs(dx)>16&&Math.abs(dx)>Math.abs(dy))event.preventDefault();
+},{passive:false});
+document.addEventListener("touchend",function(event){
+if(!tracking)return;
+tracking=false;
+if(event.changedTouches.length!==1)return;
+var touch=event.changedTouches[0];
+var dx=touch.clientX-startX;
+var dy=touch.clientY-startY;
+if(Date.now()-startTime>1200)return;
+if(Math.abs(dx)<64||Math.abs(dx)<Math.abs(dy)*1.6)return;
+/* 已认定的横向滑动不再补发点击：免得手指落点下的按钮或卡片行
+被顺带点中，把刚走好的一步又跳到别处。 */
+suppressClickUntil=Date.now()+350;
+var idx=currentCategoryIndex;
+goTo(dx<0?idx+1:idx-1);
+},{passive:true});
+document.addEventListener("touchcancel",function(){tracking=false;},{passive:true});
+document.addEventListener("click",function(event){
+if(Date.now()<suppressClickUntil){
+event.preventDefault();
+event.stopPropagation();
+}
+},true);
+})();
+
+/* 回到顶部：原有那一圈边框本身就是进度条。未读部分保持原边框颜色，
+已读部分从正上方顶点开始顺时针直接变成白色，变色角度等于阅读进度
+（线性，不做平方根之类加速），读到底整圈白色；页首无白色段。
+边框环带由按钮背景层直接分段涂色（见 .to-top 注释），没有叠加层，
+这里只按进度改 --progress 角度。
+每帧核对一次滚动位置，宿主 WebView 吞掉 scroll 事件也不漏更新。 */
+var btn=document.getElementById("toTop");
+var lastWritten="";
+function scrollTopNow(){
+var el=document.scrollingElement||document.documentElement;
+var vv=window.visualViewport?window.visualViewport.pageTop||0:0;
+return Math.max(window.scrollY||0,el?el.scrollTop:0,document.body?document.body.scrollTop:0,vv);
+}
+function update(){
+var top=scrollTopNow();
+btn.classList.toggle("visible",top>400);
+var el=document.scrollingElement||document.documentElement;
+var max=Math.max(el?el.scrollHeight:0,document.body?document.body.scrollHeight:0)-window.innerHeight;
+var progress=max>0?Math.min(1,Math.max(0,top/max)):0;
+var value=(progress*360).toFixed(2)+"deg";
+if(value!==lastWritten){
+lastWritten=value;
+btn.style.setProperty("--progress",value);
+}
+}
+/* 每帧同步：只读滚动位置，进度没变就不写 DOM，开销可忽略；
+这样不依赖 scroll 事件是否送达，惯性滚动、程序滚动、宿主容器滚动都跟得上。 */
+function syncLoop(){
+update();
+window.requestAnimationFrame(syncLoop);
+}
+document.addEventListener("scroll",update,{passive:true,capture:true});
+window.addEventListener("scroll",update,{passive:true});
+document.addEventListener("touchmove",update,{passive:true});
+window.addEventListener("resize",update);
+if(window.visualViewport){
+window.visualViewport.addEventListener("scroll",update);
+window.visualViewport.addEventListener("resize",update);
+}
+update();
+window.requestAnimationFrame(syncLoop);
+btn.addEventListener("click",function(){
+var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+});
+
+/* 展开图标翻折动画：折线顶点上下移动、两臂随之收放翻折，
+不整图旋转。q=0 是默认收起的 ^，q=1 是展开的 V；中间先收窄
+加深（像折叠前蓄势），再快速翻成浅 V，最后带一点过冲
+回弹落定。收起时沿同一路径倒放回 ^。约 300ms。 */
+(function(){
+var KEYS=[
+{q:0,sx:1,sy:-1},
+{q:.35,sx:.62,sy:-1.28},
+{q:.55,sx:.85,sy:.62},
+{q:.78,sx:1.04,sy:1.07},
+{q:1,sx:1,sy:1}
+];
+var state=new WeakMap();
+function shapeAt(q){
+for(var i=1;i<KEYS.length;i++){
+if(q<=KEYS[i].q||i===KEYS.length-1){
+var a=KEYS[i-1],b=KEYS[i];
+var t=(q-a.q)/(b.q-a.q);
+t=Math.max(0,Math.min(1,t));
+t=t*t*(3-2*t);
+return{sx:a.sx+(b.sx-a.sx)*t,sy:a.sy+(b.sy-a.sy)*t};
+}
+}
+}
+function draw(line,q){
+var s=shapeAt(q);
+var ex=7.5*s.sx,ey=12-3.5*s.sy,vy=12+3.5*s.sy;
+line.setAttribute("points",
+(12-ex).toFixed(2)+","+ey.toFixed(2)+" 12,"+vy.toFixed(2)+" "+(12+ex).toFixed(2)+","+ey.toFixed(2));
+}
+/* 载入时按实际开合状态锁定朝向：收起 ^、展开 V，
+不因载入时的 toggle 事件再播一遍翻折。 */
+document.querySelectorAll("details.rowd").forEach(function(d){
+var line=d.querySelector(".chev polyline");
+if(!line)return;
+var q=d.open?1:0;
+state.set(line,{q:q,raf:0});
+draw(line,q);
+});
+document.addEventListener("toggle",function(event){
+var d=event.target;
+if(!d.classList||!d.classList.contains("rowd"))return;
+var line=d.querySelector(".chev polyline");
+if(!line)return;
+var target=d.open?1:0;
+var st=state.get(line);
+if(!st){st={q:target?0:1,raf:0};state.set(line,st);}
+if(st.raf)cancelAnimationFrame(st.raf);
+var from=st.q;
+if(from===target||window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+st.q=target;draw(line,target);return;
+}
+var start=performance.now();
+var dur=300*Math.abs(target-from);
+function frame(now){
+var t=Math.min(1,(now-start)/dur);
+var e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+st.q=from+(target-from)*e;
+draw(line,st.q);
+if(t<1){st.raf=requestAnimationFrame(frame);}
+else{st.q=target;st.raf=0;draw(line,target);}
+}
+st.raf=requestAnimationFrame(frame);
+},true);
+})();
+})();
+</script>
+<script>
+/* 主题切换：按钮初始隐藏，页面滚动时显示，停止滚动 2 秒后淡出；
+滚动中持续重置计时。面板打开或键盘聚焦在部件内时不消失，
+选完、关闭或焦点离开后重新按 2 秒计时。选择存本机，下次打开保持。 */
+(function(){
+"use strict";
+var wrap=document.getElementById("themeSwitch");
+var btn=document.getElementById("themeBtn");
+var panel=document.getElementById("themePanel");
+if(!wrap||!btn||!panel)return;
+var options=Array.prototype.slice.call(panel.querySelectorAll("[data-theme-option]"));
+var themeBg={natural:"#faf6f1",mono:"#fafafa",medieval:"#f0e6d0",notion:"#f7f6f3",terracotta:"#faf5ef",wabi:"#f2ede4",karesansui:"#f5f3ee"};
+var metas=document.querySelectorAll('meta[name="theme-color"]');
+var hideTimer=0;
+var open=false;
+
+function current(){return document.documentElement.dataset.theme||"default";}
+function syncDefaultSwatches(){
+var dark=window.matchMedia("(prefers-color-scheme: dark)").matches;
+var colors=dark
+?["#0c1218","#131e29","#c9d4df","#edf3f8","#a9bccb","#4ade80"]
+:["#f2f4f6","#ffffff","#e4ebf1","#141c24","#526475","#14713a"];
+panel.querySelectorAll("[data-default-swatch]").forEach(function(el){
+el.style.background=colors[Number(el.getAttribute("data-default-swatch"))];
+});
+}
+function apply(theme,save){
+document.documentElement.dataset.theme=theme;
+options.forEach(function(opt){
+opt.setAttribute("aria-pressed",opt.getAttribute("data-theme-option")===theme?"true":"false");
+});
+metas.forEach(function(meta){
+if(theme==="default"){
+meta.setAttribute("content",(meta.getAttribute("media")||"").indexOf("dark")>=0?"#0c1218":"#f2f4f6");
+}else{
+meta.setAttribute("content",themeBg[theme]);
+}
+});
+if(save){
+try{localStorage.setItem("tizibang-theme",theme);}catch(e){}
+}
+}
+function show(){
+wrap.classList.add("is-visible");
+}
+function hide(){
+if(open)return;
+if(wrap.querySelector(":focus-visible"))return;
+wrap.classList.remove("is-visible");
+if(wrap.contains(document.activeElement))document.activeElement.blur();
+}
+function scheduleHide(){
+window.clearTimeout(hideTimer);
+if(open)return;
+hideTimer=window.setTimeout(hide,2000);
+}
+function onScroll(){
+show();
+scheduleHide();
+}
+function setOpen(next,focusBtn){
+open=next;
+panel.hidden=!next;
+btn.setAttribute("aria-expanded",next?"true":"false");
+if(next){
+show();
+window.clearTimeout(hideTimer);
+}else{
+if(focusBtn)btn.focus();
+scheduleHide();
+}
+}
+
+apply(current(),false);
+syncDefaultSwatches();
+var scheme=window.matchMedia("(prefers-color-scheme: dark)");
+if(scheme.addEventListener)scheme.addEventListener("change",syncDefaultSwatches);
+
+window.addEventListener("scroll",onScroll,{passive:true});
+document.addEventListener("touchmove",function(event){
+if(wrap.contains(event.target))return;
+onScroll();
+},{passive:true});
+window.addEventListener("wheel",function(event){
+if(wrap.contains(event.target))return;
+onScroll();
+},{passive:true});
+
+btn.addEventListener("click",function(){setOpen(!open,false);});
+options.forEach(function(opt){
+opt.addEventListener("click",function(event){
+apply(opt.getAttribute("data-theme-option"),true);
+setOpen(false,event.detail===0);
+});
+});
+document.addEventListener("pointerdown",function(event){
+if(open&&!wrap.contains(event.target))setOpen(false,false);
+});
+document.addEventListener("keydown",function(event){
+if(event.key==="Escape"&&open)setOpen(false,true);
+});
+wrap.addEventListener("focusin",function(){
+show();
+window.clearTimeout(hideTimer);
+});
+wrap.addEventListener("focusout",function(event){
+if(!wrap.contains(event.relatedTarget))scheduleHide();
+});
+})();
+</script>
+</body>
+</html>
