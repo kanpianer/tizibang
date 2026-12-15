@@ -29,12 +29,24 @@ document.head.prepend(style);
 })();
 </script>
 <script>
-/* 主题选择在样式生效前恢复，避免刷新时先闪原主题再跳变。 */
+/* 主题在样式生效前按概率随机定下，避免先闪默认主题再跳变：
+默认主题 50%，其余七种合计 50% 均分，每种约 7.14%。
+每次打开或刷新重新随机，不再记住上次选择；手动切换只在
+本次打开期间保持。widget 是宿主表面上的摘要图，七种主题
+都是浅色配色、压在深色表面上读不清，故 widget 固定默认
+主题跟随系统深浅，随机只作用于网页本身。 */
 (function(){
-var themes=["default","natural","mono","medieval","notion","terracotta","wabi","karesansui"];
-var saved="default";
-try{saved=localStorage.getItem("tizibang-theme")||"default";}catch(e){}
-document.documentElement.dataset.theme=themes.indexOf(saved)>=0?saved:"default";
+var others=["natural","mono","medieval","notion","terracotta","wabi","karesansui"];
+var themeBg={natural:"#faf6f1",mono:"#fafafa",medieval:"#f0e6d0",notion:"#f7f6f3",terracotta:"#faf5ef",wabi:"#f2ede4",karesansui:"#f5f3ee"};
+var r;
+try{r=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;}catch(e){r=Math.random();}
+var theme=document.documentElement.dataset.hatchView==="widget"?"default":(r<.5?"default":others[Math.floor((r-.5)*14)]);
+document.documentElement.dataset.theme=theme;
+if(theme!=="default"){
+var metas=document.querySelectorAll('meta[name="theme-color"]');
+for(var i=0;i<metas.length;i++)metas[i].setAttribute("content",themeBg[theme]);
+}
+try{localStorage.removeItem("tizibang-theme");}catch(e){}
 })();
 </script>
 <style>
@@ -83,7 +95,7 @@ scroll-behavior:auto;
 落点同步上移多少，信息框与按钮的间距不变。
 只在这里设一处偏移，板块上不再叠加 scroll-margin，避免两处相加落点过低。 */
 scroll-padding-top:calc(var(--toc-top) + 78px);
-scroll-padding-bottom:104px;
+scroll-padding-bottom:calc(136px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
 overflow-x:clip;
 /* 横向滑动只用来切换分类：禁止浏览器把横向 overscroll 当成
 历史前进/后退手势，否则右滑会退回上一个锚点、看起来像跳切。 */
@@ -91,7 +103,9 @@ overscroll-behavior-x:none;
 }
 body{
 margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;overscroll-behavior-x:none;
-font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+font-family:"LXGW WenKai",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+/* 只备了 400 与 700 两档真字重，禁止浏览器再合成假粗（800 等也落到真 700）。 */
+font-synthesis:none;font-synthesis-weight:none;
 font-size:15px;line-height:1.6;
 padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
@@ -105,7 +119,7 @@ h1,h2,h3{text-wrap:balance}
 p,.lede,.oneline,.why{text-wrap:pretty}
 .wrap{
 max-width:1040px;margin:0 auto;
-padding:calc(96px + var(--title-content-offset)) max(20px,env(safe-area-inset-right,0px)) 96px max(20px,env(safe-area-inset-left,0px));
+padding:calc(96px + var(--title-content-offset)) max(20px,env(safe-area-inset-right,0px)) calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) max(20px,env(safe-area-inset-left,0px));
 }
 [hidden]{display:none!important}
 .sr-only{
@@ -411,12 +425,35 @@ dl.metrics dd .sub{display:block;font-size:12px;font-weight:550;color:var(--mute
 .weights{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
 .weights li{margin:0;background:var(--surface2);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
 @media (max-width:760px){.method-grid{grid-template-columns:1fr;gap:22px}}
+/* 计算口径显现：第一组「数据来源与收录范围」始终完整清晰，
+不模糊、不淡出、不随滚动变化。后五组随滚动由模糊到清晰，
+六组内容始终完整留在页面流里占位，字形在任何滚动位置都
+完整显示，绝不裁剪、绝不出现半截字。默认（无 JS）全部
+清晰完整；JS 就绪后才给 html 加 .method-scroll-reveal，并按
+后五组每组进入视口的程度连续写入 --reveal（0 到 1）：比例
+低时整组模糊且淡，比例升高时模糊半径连续减小、透明度连续
+升高，到 1 时完全清晰。滚动多快清晰多快，停住就停在中间
+模糊状态，往回滑按同一比例重新变模糊。只动 filter /
+opacity / transform，不引发布局抖动；模糊只作用于后五组，
+避免整页重绘。 */
+html.method-scroll-reveal .method-group:not(:first-child){
+--reveal:1;
+opacity:calc(.25 + .75 * var(--reveal));
+filter:blur(calc((1 - var(--reveal)) * 8px));
+transform:translateY(calc((1 - var(--reveal)) * 14px));
+}
+@media (prefers-reduced-motion:reduce){
+html.method-scroll-reveal .method-group:not(:first-child){opacity:1;filter:none;transform:none}
+}
+@media print{
+html.method-scroll-reveal .method-group:not(:first-child){opacity:1;filter:none;transform:none}
+}
 footer{color:var(--muted);font-size:13px;padding:24px 2px 0}
 footer a{color:var(--muted);text-underline-offset:3px}
 @media (hover:hover){footer a:hover{color:var(--ink)}}
 
 @media (max-width:760px){
-.wrap{padding:calc(88px + var(--title-content-offset)) max(16px,env(safe-area-inset-right,0px)) 88px max(16px,env(safe-area-inset-left,0px))}
+.wrap{padding:calc(88px + var(--title-content-offset)) max(16px,env(safe-area-inset-right,0px)) calc(120px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) max(16px,env(safe-area-inset-left,0px))}
 .verdicts{grid-template-columns:1fr}
 .verdict{padding:16px 18px}
 .verdict+.verdict{border:0}
@@ -679,16 +716,67 @@ html[data-hatch-view="widget"] .theme-switch{display:none}
 .theme-switch{transform:none}
 .theme-panel:not([hidden]){animation:none}
 }
+
+/* 首次打开提示弹窗：遮罩盖住全屏（含悬浮导航与主题按钮），
+卡片居中、三行文字逐行居中；颜色全走界面变量，深浅模式与
+七种主题下都跟随当前配色，链接沿用站内 ext-link 样式。
+弹窗打开时 html.intro-open 锁住背景滚动，遮罩自身也吞掉
+overscroll，手机上滑动不会带动背景页面。 */
+html.intro-open{overflow:hidden}
+.intro-overlay{
+position:fixed;inset:0;z-index:80;
+display:flex;align-items:center;justify-content:center;
+padding:calc(20px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) max(20px,env(safe-area-inset-left,0px));
+background:rgba(10,16,22,.48);
+overscroll-behavior:contain;
+}
+@supports ((backdrop-filter:blur(6px)) or (-webkit-backdrop-filter:blur(6px))){
+.intro-overlay{
+backdrop-filter:blur(6px) saturate(140%);
+-webkit-backdrop-filter:blur(6px) saturate(140%);
+}
+}
+.intro-card{
+width:min(360px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;
+background:var(--surface);color:var(--ink);
+border:1px solid var(--glass-border);border-radius:20px;
+box-shadow:var(--glass-highlight),0 24px 60px -20px rgba(0,0,0,.45);
+padding:30px 26px 24px;text-align:center;
+animation:intro-pop .22s cubic-bezier(.22,.61,.36,1);
+}
+@keyframes intro-pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.intro-lines p{margin:0;text-align:center;text-wrap:balance}
+.intro-lines .intro-line-1{font-size:20px;line-height:1.4;font-weight:740}
+.intro-lines .intro-line-2{margin-top:10px;font-size:16px;line-height:1.5}
+.intro-lines .intro-line-3{margin-top:8px;font-size:15px;line-height:1.5;color:var(--muted)}
+.intro-lines .intro-line-3 a.ext-link{font-weight:680}
+/* 「知道了」与站内访问/清除按钮同为药丸形：999px 圆角、
+--glass-active 底色配 --bg 文字，高度与内边距取清除按钮一档。 */
+.intro-ok{
+min-height:44px;margin-top:22px;padding:0 18px;border:0;border-radius:999px;
+display:inline-flex;align-items:center;justify-content:center;
+font-size:15px;font-weight:720;line-height:1;
+background:var(--glass-active);color:var(--bg);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+transition:opacity .18s ease,transform .18s ease;
+}
+.intro-ok:active{transform:scale(.96)}
+@media (hover:hover){.intro-ok:hover{opacity:.92}}
+#main:focus{outline:none}
+html[data-hatch-view="widget"] .intro-overlay{display:none}
+@media print{.intro-overlay{display:none}}
+@media (prefers-reduced-motion:reduce){
+.intro-card{animation:none}
+}
 </style>
 </head>
 <body>
 
 <section class="widget" aria-label="梯子榜摘要">
 <div class="w-tag">梯子榜 · 12月15日</div>
-<div class="w-big"><span class="ok" translate="no">linkcube</span></div>
-<div class="w-line">稳定之选第一 · 综合分 <b>99</b> · 翻墙中心第 1 名 · 稳定性 100%</div>
+<div class="w-big"><span class="ok" translate="no">吹雪云</span></div>
+<div class="w-line">稳定之选第一 · 稳定分 <b>87</b> · 已测 6/6 项 · 双站</div>
 <div class="w-rows">
-<div class="w-line">稳定之选 26 家：GreatFireVPN 综合分 65 退出</div>
+<div class="w-line">稳定之选 27 家：稳定 35、在线 30，可用性占 65</div>
 <div class="w-line">今日异常 魔戒 6/12 在线 · 送中 67%</div>
 <div class="w-line w-src">数据源只限翻墙中心与测机场</div>
 </div>
@@ -712,13 +800,13 @@ html[data-hatch-view="widget"] .theme-switch{display:none}
 <div class="verdicts">
 <div class="verdict">
 <div class="label"><span class="dot" style="background:var(--green)" aria-hidden="true"></span>稳定之选第一</div>
-<div class="name" translate="no">linkcube</div>
-<div class="why num">综合分 99 · 翻墙中心第 1 名 · 稳定性 100%</div>
+<div class="name" translate="no">吹雪云</div>
+<div class="why num">稳定分 87 · 已测 6/6 项 · 双站 · 测试 98 次</div>
 </div>
 <div class="verdict">
-<div class="label"><span class="dot" style="background:var(--green)" aria-hidden="true"></span>存活率收录</div>
-<div class="name">退出 1 家</div>
-<div class="why num">GreatFireVPN 综合分 65，未到 70，退出稳定之选，共 26 家；明心云无排名、稳定性 100%，但测试 28 次样本偏薄，未入选</div>
+<div class="label"><span class="dot" style="background:var(--green)" aria-hidden="true"></span>稳定分口径</div>
+<div class="name">入选 27 家</div>
+<div class="why num">稳定 35、在线 30，可用性占 65；白月光等 8 家回归，GreatFireVPN 新入选，无退出</div>
 </div>
 <div class="verdict">
 <div class="label"><span class="dot" style="background:var(--red)" aria-hidden="true"></span>今日异常</div>
@@ -799,10 +887,10 @@ html[data-hatch-view="widget"] .theme-switch{display:none}
 <section class="panel" id="stable" tabindex="-1" aria-labelledby="stable-title">
 <div class="panel-head">
 <h2 id="stable-title">稳定之选 <span class="src">142 家统一判定</span></h2>
-<p class="lede">30 天存活率 &gt;93% 直接收录，共入选 26 家，只显示前 25 家；其余按同一套无短板门槛判定，已收录与未认证不区别对待。短板照样标注。</p>
+<p class="lede">30 天存活率 &gt;93% 直接收录，共入选 27 家，显示前 25；其余按同一套无短板门槛判定。榜内按稳定分排，单独权重：稳定与存活 35、在线 30，可用性两项占 65。缺项不计分、不按 0 分，已测项权重重新归一，测试次数只作可信度收缩。已收录与未认证不区别对待，短板照样标注。</p>
 </div>
 <div class="accumulating"><strong>历史积累中。</strong>目前 3&nbsp;天快照，判定用两站已有历史窗口（60 天稳定性 / 30 天存活率）。</div>
-<h3 class="subhead">入选前 25（共 26 家入选）</h3>
+<h3 class="subhead">入选 27 家 · 显示前 25</h3>
 <div class="toolbar" data-pool="stable-cards">
 <form class="search" role="search">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -811,7 +899,7 @@ html[data-hatch-view="widget"] .theme-switch{display:none}
 <button type="button" class="search-clear" aria-label="清除搜索" title="清除搜索" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </form>
 <div class="chips" role="group" aria-label="稳定之选按测试项排序">
-<button type="button" class="chip active" data-sort="score" data-label="综合分" aria-pressed="true" aria-label="按综合分排序，当前从高到低，再点切换为从低到高">综合<span class="sort-arrow" aria-hidden="true">↓</span></button>
+<button type="button" class="chip active" data-sort="score" data-label="稳定分" aria-pressed="true" aria-label="按稳定分排序，当前从高到低，再点切换为从低到高">稳定分<span class="sort-arrow" aria-hidden="true">↓</span></button>
 <button type="button" class="chip" data-sort="online" data-label="在线率" aria-pressed="false" aria-label="按在线率排序，从高到低">在线<span class="sort-arrow" aria-hidden="true"></span></button>
 <button type="button" class="chip" data-sort="latency" data-label="延迟" aria-pressed="false" aria-label="按延迟排序，从低到高">延迟<span class="sort-arrow" aria-hidden="true"></span></button>
 <button type="button" class="chip" data-sort="stability" data-label="稳定性" aria-pressed="false" aria-label="按稳定性排序，从高到低">稳定<span class="sort-arrow" aria-hidden="true"></span></button>
@@ -842,8 +930,8 @@ html[data-hatch-view="widget"] .theme-switch{display:none}
 </ul>
 </div>
 <div class="method-group">
-<h3>综合分怎么算</h3>
-<p>七项加权，满分 100：</p>
+<h3>两站榜内综合分怎么算</h3>
+<p>翻墙中心榜与测机场榜各自站内排名，七项加权，满分 100：</p>
 <ul class="weights">
 <li>在线 25</li>
 <li>稳定 20</li>
@@ -853,22 +941,23 @@ html[data-hatch-view="widget"] .theme-switch{display:none}
 <li>速度 14</li>
 <li>测试次数 1</li>
 </ul>
-<p>延迟、速度、测试次数按本站名次换算；解锁取已测服务均值。双站同指标取平均，单站有只按该站算。</p>
+<p>两站榜内延迟、速度、测试次数按本站名次换算；解锁取已测服务均值。稳定之选不用这套站内综合分，改用下方单独权重算稳定分跨站比较，两套权重互不影响。</p>
 </div>
 <div class="method-group">
 <h3>缺失指标怎么处理</h3>
 <ul>
-<li>缺项不计分，不按 0 分算。</li>
-<li>剩余指标的权重重新归一，分数只依据已有指标。</li>
+<li>两站榜内：缺项不计分，不按 0 分算，剩余指标的权重重新归一。</li>
+<li>稳定之选：缺项不计分，不按 0 分算，剩余已测项的权重重新归一，卡片标已测项数，如已测 3/6 项。</li>
 </ul>
 </div>
 <div class="method-group">
 <h3>稳定之选入选规则</h3>
 <ul>
 <li><strong>直接收录：</strong>30 天存活率 &gt;93% 直接进稳定之选，不再看其他门槛；正好 93% 不算，短板仍在卡片里标注。</li>
-<li><strong>没有存活率时：</strong>须有稳定性证据（翻墙中心稳定性 100%），且在线 ≥95%、解锁 ≥75%、送中 ≤15%、速度 ≥20 Mbps（两站取较低值）、综合分 ≥70、任一站测试 ≥30 次。</li>
+<li><strong>稳定分（单独权重）：</strong>六项质量指标权重稳定与存活 35、在线 30、解锁 12、送中 8、速度 8、延迟 7，合计 100，可用性两项（稳定与存活 + 在线）占 65，测试次数不进质量分。稳定项口径不变：翻墙中心用 60 天稳定性，测机场用 30 天存活率，双站取平均。在线、稳定、解锁用百分比原值，送中用 100 减送中率；速度对数换算，1 Mbps 为 0 分、10 为 50 分、100 及以上封顶 100 分；延迟对数换算，50 毫秒及以下封顶 100 分、500 毫秒及以上为 0 分。双站同指标先各自换算再取平均。缺项不计分、不按 0 分，原始分按已测项权重归一，即已测项权重乘分数之和除以已测项权重之和；再按测试次数收缩：稳定分 = 60 +（原始分 − 60）× n/(n+20)，n 取两站测试次数较大值。</li>
+<li><strong>没有存活率时：</strong>须有稳定性证据（翻墙中心稳定性 100%），且在线 ≥95%、解锁 ≥75%、送中 ≤15%、速度 ≥20 Mbps（两站取较低值）、稳定分 ≥70、任一站测试 ≥30 次。</li>
 <li><strong>认证状态不作门槛：</strong>已收录、未认证只作状态标识，同一套门槛判定；未认证机场只要表现与稳定性达标，同样入选。只有单次表现好、还没有稳定性证据的，先观察，不进稳定之选。</li>
-<li>今日：良心云存活率 97% 直接收录，但送中率 44% 照样标注；白嫖机场正好 93%，不因此直入；GreatFireVPN 综合分 65，未到 70，退出稳定之选；明心云、星链、TAG 稳定性 100% 但无排名，测试 28、20、20 次样本偏薄，未入选；TTCLOUD 在线率 83.3% 未到 95%、送中率 20% 高于 15%，苏菲家宽在线率 92.1% 未到 95%、送中率 17% 高于 15%，同样未入选。其余未认证机场只有测机场近期报告、尚无稳定性证据，先观察。</li>
+<li>今日：稳定之选改用单独权重后共入选 27 家，显示前 25，无退出。新增 9 家：GreatFireVPN 80、nano 78、白月光 76、ssrdog 76、猫猫云 76、赔钱机场 76、飞鸟 76、黑石 75、闪连 75；其中白月光等 8 家回归，GreatFireVPN 新入选，均为翻墙中心单站、已测 3/6 项。linkcube 稳定分由 74 升至 85，名次由第 11 升至第 2；吹雪云 87 仍居第一，良心云 85 居第 3。良心云存活率 97% 直接收录，但送中率 44% 照样标注；白嫖机场正好 93%，不因此直入；明心云、星链、TAG 稳定性 100% 但无排名，测试 28、20、20 次，稳定分 77、72、72，样本未达 30 次，未入选；TTCLOUD 在线率 83.3% 未到 95%、送中率 20% 高于 15%，苏菲家宽在线率 92.1% 未到 95%、送中率 17% 高于 15%，同样未入选。海豚岛 70 分居第 26、WgetCloud 68 分居第 27，仍入选但不在前 25 显示，搜索可查实际排名。其余未认证机场只有测机场近期报告、尚无稳定性证据，先观察。</li>
 </ul>
 </div>
 <div class="method-group">
@@ -935,6 +1024,73 @@ html[data-hatch-view="widget"] .theme-switch{display:none}
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="8.2" cy="9.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="12.4" cy="7.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="16" cy="10.2" r="1.15" fill="currentColor" stroke="none"/><path d="M12 21c-1.4 0-2-1-2-2.1 0-1.3 1-1.9 2.3-1.9H15a6 6 0 0 0 6-6"/></svg>
 </button>
 </div>
+
+<div class="intro-overlay" id="introOverlay" hidden>
+<div class="intro-card" role="dialog" aria-modal="true" aria-label="提示" aria-describedby="introText">
+<div class="intro-lines" id="introText">
+<p class="intro-line-1">排名仅供参考</p>
+<p class="intro-line-2">建议按自己的优先级选择</p>
+<p class="intro-line-3">数据来自<a class="ext-link" href="https://cejichang.com" target="_blank" rel="noopener noreferrer">测机场</a>和<a class="ext-link" href="https://cc.greatfire.org/zh/" target="_blank" rel="noopener noreferrer">翻墙中心</a>用户自测</p>
+</div>
+<button type="button" class="intro-ok" id="introOk">知道了</button>
+</div>
+</div>
+<script>
+/* 首次打开提示弹窗：本机没存过标记才弹，关闭（点「知道了」、
+点遮罩或按 Esc）时写入标记，之后打开不再弹。localStorage
+不可用时静默跳过读写，弹窗照常能关、页面照常。widget 视图不弹。 */
+(function(){
+"use strict";
+var KEY="tizibang-intro-seen-v1";
+var overlay=document.getElementById("introOverlay");
+var okBtn=document.getElementById("introOk");
+if(!overlay||!okBtn)return;
+if(document.documentElement.dataset.hatchView==="widget")return;
+var seen=false;
+try{seen=localStorage.getItem(KEY)==="1";}catch(e){}
+if(seen)return;
+var prevFocus=document.activeElement;
+function close(){
+try{localStorage.setItem(KEY,"1");}catch(e){}
+overlay.hidden=true;
+document.documentElement.classList.remove("intro-open");
+document.removeEventListener("keydown",onKey,true);
+if(prevFocus&&prevFocus!==document.body&&document.contains(prevFocus)&&prevFocus.focus){
+prevFocus.focus({preventScroll:true});
+}else{
+var main=document.getElementById("main");
+if(main)main.focus({preventScroll:true});
+}
+}
+function onKey(event){
+if(event.key==="Escape"){
+event.preventDefault();
+close();
+return;
+}
+if(event.key!=="Tab")return;
+/* 焦点锁在弹窗内循环，不落到被遮罩盖住的背景页面。 */
+var focusables=overlay.querySelectorAll("a[href],button:not([disabled])");
+if(!focusables.length)return;
+var first=focusables[0],last=focusables[focusables.length-1];
+if(event.shiftKey&&document.activeElement===first){
+event.preventDefault();
+last.focus();
+}else if(!event.shiftKey&&document.activeElement===last){
+event.preventDefault();
+first.focus();
+}
+}
+okBtn.addEventListener("click",close);
+overlay.addEventListener("click",function(event){
+if(event.target===overlay)close();
+});
+document.addEventListener("keydown",onKey,true);
+overlay.hidden=false;
+document.documentElement.classList.add("intro-open");
+okBtn.focus({preventScroll:true});
+})();
+</script>
 
 <script>
 (function(){
@@ -1052,6 +1208,76 @@ sub:"两站都有该指标，取两站得分平均"+(k==="speed"? "；稳定门�
 });
 return out;
 }
+/* 稳定之选跨站稳定分：与两站榜内综合分分开算，站内分数不动。
+单独权重：稳定与存活 35、在线 30、解锁 12、送中 8、速度 8、
+延迟 7，合计 100，可用性两项占 65；测试次数不进质量分，
+只作可信度收缩。
+在线、稳定、解锁用百分比原值，送中用 100 减送中率；速度与延迟
+用对数换算并封顶（速度 100 Mbps 及以上 100 分，延迟 50 毫秒及
+以下 100 分、500 毫秒及以上 0 分）。双站同指标先各自换算再取
+平均；缺项不计分、不按 0 分，原始分按已测项权重归一：
+已测项权重乘分数之和除以已测项权重之和。
+稳定项沿用现口径：翻墙中心用稳定性，测机场用 30 天存活率。 */
+var STABLE_WEIGHTS={stability:35,online:30,unlock:12,sendChina:8,speed:8,latency:7};
+function stableMetricScores(a){
+var values={};
+function add(key,score){
+if(!values[key])values[key]=[];
+values[key].push(score);
+}
+function latencyScore(ms){return ms>0?clamp(100*(Math.log10(500)-Math.log10(ms))):100;}
+function speedScore(mbps){return mbps>0?clamp(100*Math.log10(mbps)/2):0;}
+var g=a.gf,c=a.ce;
+if(g){
+add("stability",clamp(g.stability));
+add("latency",latencyScore(g.latency));
+add("speed",speedScore(g.speed));
+}
+if(c){
+if(c.online_den)add("online",clamp(c.online_num/c.online_den*100));
+if(c.survival30!=null)add("stability",clamp(c.survival30));
+if(c.latency!=null)add("latency",latencyScore(c.latency));
+if(c.unlock)add("unlock",clamp(unlockAvg(c.unlock)));
+if(c.sendChina!=null)add("sendChina",clamp(100-c.sendChina));
+if(c.speed!=null)add("speed",speedScore(c.speed));
+}
+var scores={};
+Object.keys(values).forEach(function(key){
+var sum=0;
+values[key].forEach(function(v){sum+=v;});
+scores[key]=sum/values[key].length;
+});
+return scores;
+}
+function stableScore(a){
+var scores=stableMetricScores(a),sum=0,wsum=0,basis=0;
+Object.keys(STABLE_WEIGHTS).forEach(function(key){
+if(scores[key]!=null){sum+=scores[key]*STABLE_WEIGHTS[key];wsum+=STABLE_WEIGHTS[key];basis++;}
+});
+var rawScore=wsum?sum/wsum:0;
+var n=Math.max(a.gf?a.gf.tests:0,a.ce&&a.ce.tests_total?a.ce.tests_total:0);
+return {score:60+(rawScore-60)*n/(n+20),rawScore:rawScore,basis:basis,tests:n,scores:scores};
+}
+/* 稳定之选卡片详情沿用合并后的原始值展示，六项质量指标的条形
+改用稳定分换算分；测试次数只标注可信度收缩用途，不进质量分。 */
+function stableMetrics(a,comp){
+var metrics=mergeMetrics(a);
+Object.keys(STABLE_WEIGHTS).forEach(function(key){
+if(metrics[key]&&comp.scores[key]!=null){
+var d=Object.assign({},metrics[key],{score:comp.scores[key]});
+if(d.sub&&d.sub.indexOf("两站都有该指标")===0){
+d.sub="两站都有该指标，取两站换算分平均"+(key==="speed"?"；稳定门槛的速度仍取较低原始值":"");
+}
+metrics[key]=d;
+}
+});
+if(metrics.tests){
+var t=Object.assign({},metrics.tests);
+t.sub=(t.sub?t.sub+"；":"")+"只作可信度收缩，不进稳定分质量项";
+metrics.tests=t;
+}
+return metrics;
+}
 function statusOf(a){
 var c=a.ce, g=a.gf;
 var online=c&&c.online_den?c.online_num/c.online_den*100:null;
@@ -1069,7 +1295,7 @@ if(a.cert==="已收录") return '<span class="tag green">&#12304;已收录&#1230
 if(a.cert==="未认证") return '<span class="tag amber">&#12304;未认证&#12305;</span>';
 return "";
 }
-function metricsHtml(metrics){
+function metricsHtml(metrics,mode){
 var html='<dl class="metrics">';
 METRICS.forEach(function(m){
 var d=metrics[m.key];
@@ -1079,7 +1305,9 @@ var s=d.score!=null? d.score: metricScore(m.key,d.raw);
 var cls=s>=75?"":(s>=50?"mid":"low");
 html+='<dd class="num">'+nbspUnits(esc(d.v))+(d.sub?'<span class="sub">'+nbspUnits(esc(d.sub))+'</span>':'')+'</dd>';
 html+='<div class="bar" aria-hidden="true"><i class="'+cls+'" style="width:'+Math.round(s)+'%"></i></div>';
-} else html+='<dd class="na">未提供 · 不计入综合分</dd>';
+} else if(mode==="stable"&&m.key!=="tests")html+='<dd class="na">未提供 · 不计入稳定分</dd>';
+else if(mode==="stable")html+='<dd class="na">未提供 · 可信度收缩按 0 次</dd>';
+else html+='<dd class="na">未提供 · 不计入综合分</dd>';
 html+='</div>';
 });
 return html+'</dl>';
@@ -1193,7 +1421,7 @@ if(url)return '<a class="visit-btn" href="'+url+'" target="_blank" rel="noopener
 return '<button type="button" class="visit-btn is-disabled" disabled aria-label="访问 '+esc(a.name)+'：暂未找到官网" title="暂未找到官网">访问'+arrow+'</button>';
 }
 function rowHtml(a, opts){
-var comp=composite(opts.metrics);
+var comp=opts.comp||composite(opts.metrics);
 var st=STATUS[statusOf(a)];
 return '<div class="card-wrap filterable" data-name="'+esc(a.name.toLowerCase())+'" data-cert="'+(a.cert||"")+'">'
 +'<details class="rowd"'+(opts.open?" open":"")+'>'
@@ -1203,13 +1431,13 @@ return '<div class="card-wrap filterable" data-name="'+esc(a.name.toLowerCase())
 +'<span class="tag '+st[1]+'">'+st[0]+'</span>'
 +(opts.extraTag||"")
 +'<span class="keyline num">'+nbspUnits(esc(opts.keyline))+'</span>'
-+'<span class="rscore num">'+Math.round(comp.score)+'<small>&nbsp;分 · 依据 '+comp.basis+'&nbsp;项</small></span>'
++'<span class="rscore num">'+Math.round(comp.score)+'<small>&nbsp;分 · '+(opts.mode==="stable"?"已测 "+comp.basis+"/6":"依据 "+comp.basis)+'&nbsp;项</small></span>'
 +'<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><polyline points="'+(opts.open?"4.5,8.5 12,15.5 19.5,8.5":"4.5,15.5 12,8.5 19.5,15.5")+'"/></svg></span>'
 +'</summary>'
 +'<div class="body">'
 +(opts.reason?'<p class="reason">'+opts.reason+'</p>':"")
 +'<p class="oneline">'+nbspUnits(opts.verdict)+'</p>'
-+metricsHtml(opts.metrics)
++metricsHtml(opts.metrics,opts.mode)
 +'</div></details>'
 +visitBtnHtml(a)
 +'</div>';
@@ -1220,7 +1448,7 @@ return '<div class="card-wrap filterable" data-name="'+esc(a.name.toLowerCase())
 stableFails 列出全部已测出的短板：存活率收录的也照样标注，不藏短板。 */
 function stableFails(a){
 var c=a.ce,g=a.gf,fails=[];
-var comp=composite(mergeMetrics(a));
+var comp=stableScore(a);
 var gfOk=g&&g.stability>=100;
 var ceOk=c&&c.survival30!=null&&c.survival30>93;
 if(g&&c&&c.survival30!=null){
@@ -1240,7 +1468,7 @@ if(c&&c.unlock){var u=unlockAvg(c.unlock); if(u<75)fails.push("解锁均值 "+fm
 if(c&&c.sendChina!=null&&c.sendChina>15)fails.push("送中率 "+fmt(c.sendChina)+"%，高于 15% 门槛");
 var m=mergeMetrics(a);
 if(m.speed&&m.speed.raw<20)fails.push("保守速度 "+fmt(m.speed.raw)+" Mbps，低于 20 Mbps 门槛");
-if(comp.score<70)fails.push("综合分 "+Math.round(comp.score)+"，低于 70 门槛");
+if(comp.score<70)fails.push("稳定分 "+Math.round(comp.score)+"，低于 70 门槛");
 return fails;
 }
 function stableReason(a,fails){
@@ -1251,11 +1479,12 @@ return "<strong>入选理由：</strong>30 天存活率 "+fmt(c.survival30)+"%�
 if(g)parts.push((g.rank?"翻墙中心第 "+g.rank+" 名":"翻墙中心无排名")+"、稳定性 "+fmt(g.stability)+"%、测试 "+g.tests+" 次");
 if(c&&c.online_den)parts.push("测机场在线 "+c.online_num+"/"+c.online_den+(c.survival30!=null?"、30 天存活率 "+fmt(c.survival30)+"%":""));
 if(g&&c)parts.push("双站都达标");
-var missing=[];
-if(!c)missing.push("在线、解锁、送中");
-return "<strong>入选理由：</strong>"+parts.join("；")+"，门槛项无短板"+(missing.length? "；"+missing.join("、")+"未提供，不计入判定": "")+"。";
+var labels={online:"在线",stability:"稳定",latency:"延迟",unlock:"解锁",sendChina:"送中",speed:"速度"};
+var comp=stableScore(a);
+var missing=Object.keys(STABLE_WEIGHTS).filter(function(key){return comp.scores[key]==null;}).map(function(key){return labels[key];});
+return "<strong>入选理由：</strong>"+parts.join("；")+"，门槛项无短板"+(missing.length? "；"+missing.join("、")+"未提供，不计入稳定分": "")+"。";
 }
-/* 稳定之选完整候选池（入选 26 家），排序与取前 25 在下方统一处理 */
+/* 稳定之选完整候选池（入选 27 家），按稳定分排序与取前 25 在下方统一处理 */
 var stablePassItems=(function(){
 var judged=AIRPORTS.map(function(a){
 return {a:a,fails:stableFails(a)};
@@ -1264,8 +1493,8 @@ function stablePass(x){
 return x.fails.length===0||(x.a.ce&&x.a.ce.survival30!=null&&x.a.ce.survival30>93);
 }
 return judged.filter(stablePass).map(function(x,i){
-var metrics=mergeMetrics(x.a);
-return {a:x.a,fails:x.fails,metrics:metrics,comp:composite(metrics),mode:"stable",index:i};
+var comp=stableScore(x.a);
+return {a:x.a,fails:x.fails,metrics:stableMetrics(x.a,comp),comp:comp,mode:"stable",index:i};
 });
 })();
 
@@ -1375,7 +1604,7 @@ return !q||normName(item.a.name).indexOf(q)!==-1;
 var shown=matched.slice(0,25);
 mount.innerHTML=shown.map(function(x,i){
 return rowHtml(x.a,{
-metrics:x.metrics,
+metrics:x.metrics,comp:x.comp,mode:pool.mode,
 rankLabel:"#"+ranked.ranks.get(x),
 keyline:keyline(x.a,pool.mode),
 verdict:verdictOf(x.a),
@@ -1439,7 +1668,7 @@ return normName(item.a.name).indexOf(q)!==-1;
 counts.push(pool.label+" "+matched.length+" 家");
 var body=matched.length?matched.map(function(x){
 return rowHtml(x.a,{
-metrics:x.metrics,
+metrics:x.metrics,comp:x.comp,mode:pool.mode,
 rankLabel:"#"+ranked.ranks.get(x),
 keyline:keyline(x.a,pool.mode),
 verdict:verdictOf(x.a),
@@ -1905,7 +2134,10 @@ st.raf=requestAnimationFrame(frame);
 <script>
 /* 主题切换：按钮初始隐藏，页面滚动时显示，停止滚动 2 秒后淡出；
 滚动中持续重置计时。面板打开或键盘聚焦在部件内时不消失，
-选完、关闭或焦点离开后重新按 2 秒计时。选择存本机，下次打开保持。 */
+选完、关闭或焦点离开后重新按 2 秒计时。打开时主题已在 head
+按概率随机定下（默认 50%，其余七种均分另 50%），这里只把
+面板选中态与当前实际主题对齐；手动切换立即生效并在本次打开
+期间保持，不存本机，下次打开重新随机。 */
 (function(){
 "use strict";
 var wrap=document.getElementById("themeSwitch");
@@ -1928,7 +2160,7 @@ panel.querySelectorAll("[data-default-swatch]").forEach(function(el){
 el.style.background=colors[Number(el.getAttribute("data-default-swatch"))];
 });
 }
-function apply(theme,save){
+function apply(theme){
 document.documentElement.dataset.theme=theme;
 options.forEach(function(opt){
 opt.setAttribute("aria-pressed",opt.getAttribute("data-theme-option")===theme?"true":"false");
@@ -1940,9 +2172,6 @@ meta.setAttribute("content",(meta.getAttribute("media")||"").indexOf("dark")>=0?
 meta.setAttribute("content",themeBg[theme]);
 }
 });
-if(save){
-try{localStorage.setItem("tizibang-theme",theme);}catch(e){}
-}
 }
 function show(){
 wrap.classList.add("is-visible");
@@ -1975,7 +2204,7 @@ scheduleHide();
 }
 }
 
-apply(current(),false);
+apply(current());
 syncDefaultSwatches();
 var scheme=window.matchMedia("(prefers-color-scheme: dark)");
 if(scheme.addEventListener)scheme.addEventListener("change",syncDefaultSwatches);
@@ -1993,7 +2222,7 @@ onScroll();
 btn.addEventListener("click",function(){setOpen(!open,false);});
 options.forEach(function(opt){
 opt.addEventListener("click",function(event){
-apply(opt.getAttribute("data-theme-option"),true);
+apply(opt.getAttribute("data-theme-option"));
 setOpen(false,event.detail===0);
 });
 });
@@ -2010,6 +2239,330 @@ window.clearTimeout(hideTimer);
 wrap.addEventListener("focusout",function(event){
 if(!wrap.contains(event.relatedTarget))scheduleHide();
 });
+})();
+</script>
+<script>
+/* 计算口径显现：第一组「数据来源与收录范围」不参与渐变，
+始终完整清晰。后五组随滚动由模糊到清晰：每组的显现比例由
+它进入视口的程度连续决定——组顶到达视口 94% 高度处开始
+变清晰，到达 42% 处完全清晰，中间任意位置都是对应的中间
+模糊状态，往回滑按同一比例重新变模糊，没有一次性触发的
+动画，也不裁剪字形。最后一组在桌面双列下组顶可能到不了
+42%（页面先滑到底），故完全清晰点取两者中更靠下的一个，
+保证滑到底时六组与页脚完全清晰。键盘焦点落进某组时该组
+直接完全清晰，免得焦点落在模糊文字上。
+prefers-reduced-motion 时不启用，内容直接清晰完整；本脚本失效
+时 html 没有启用类，CSS 默认清晰可见，不依赖 JS 才看得见。
+滚动监听经 requestAnimationFrame 节流，先批量读位置再批量写
+--reveal，比例没变就不写 DOM。 */
+(function(){
+"use strict";
+var groups=[].slice.call(document.querySelectorAll(".method-group:not(:first-child)"));
+if(!groups.length)return;
+var mq=window.matchMedia("(prefers-reduced-motion: reduce)");
+var enabled=false,ticking=false;
+var written=groups.map(function(){return -1;});
+function clamp01(v){return v<0?0:(v>1?1:v);}
+function compute(){
+var vh=window.innerHeight||document.documentElement.clientHeight||0;
+if(!vh)return groups.map(function(){return 1;});
+var el=document.scrollingElement||document.documentElement;
+var scrollY=window.scrollY||el.scrollTop||0;
+var maxScroll=Math.max(0,(el.scrollHeight||0)-vh);
+var start=vh*.94,fullAt=vh*.42;
+return groups.map(function(group,i){
+if(group.contains(document.activeElement))return 1;
+var rect=group.getBoundingClientRect();
+/* rect 含上移变换的位移，先按当前已写比例还原未变换的组顶，
+免得显现比例与位移互相反馈。 */
+var top=rect.top-(1-(written[i]<0?1:written[i]))*14;
+/* 滑到底时该组组顶能到达的最高位置；到不了 42% 的组，
+以滑到底为完全显现点。 */
+var topAtBottom=top+scrollY-maxScroll;
+var end=Math.max(fullAt,Math.min(start,topAtBottom));
+if(start-end<1)return top<=start?1:0;
+return clamp01((start-top)/(start-end));
+});
+}
+function update(){
+ticking=false;
+if(!enabled)return;
+var values=compute();
+values.forEach(function(value,i){
+if(Math.abs(value-written[i])>.001){
+written[i]=value;
+groups[i].style.setProperty("--reveal",value.toFixed(4));
+}
+});
+}
+function schedule(){
+if(!enabled||ticking)return;
+ticking=true;
+window.requestAnimationFrame(update);
+}
+function enable(){
+if(enabled||mq.matches)return;
+enabled=true;
+/* 先按当前滚动位置写好比例，再启用模糊样式，
+免得已在视口内的组先闪一下模糊。 */
+var values=compute();
+values.forEach(function(value,i){
+written[i]=value;
+groups[i].style.setProperty("--reveal",value.toFixed(4));
+});
+document.documentElement.classList.add("method-scroll-reveal");
+}
+function disable(){
+if(!enabled)return;
+enabled=false;
+document.documentElement.classList.remove("method-scroll-reveal");
+groups.forEach(function(group,i){
+written[i]=-1;
+group.style.removeProperty("--reveal");
+});
+}
+window.addEventListener("scroll",schedule,{passive:true});
+document.addEventListener("scroll",schedule,{passive:true,capture:true});
+window.addEventListener("resize",schedule);
+window.addEventListener("load",schedule);
+document.addEventListener("focusin",schedule);
+if(window.visualViewport){
+window.visualViewport.addEventListener("scroll",schedule);
+window.visualViewport.addEventListener("resize",schedule);
+}
+if(document.fonts&&document.fonts.ready&&document.fonts.ready.then){
+document.fonts.ready.then(schedule);
+}
+if(mq.addEventListener){
+mq.addEventListener("change",function(){if(mq.matches)disable();else enable();});
+}
+enable();
+})();
+</script>
+<script>
+/* LXGW WenKai 全站字体：400 与 700 两档，版本锁定的 unicode-range 子集。
+   字体 CSS 与实际用到的 woff2 分片存进 Cache Storage（缓存名带版本号），
+   之后打开页面直接读缓存、零字体网络请求；日报出现新字时只补下载缺的
+   分片并存入缓存。任一步失败则回退为直接 link CDN 的两份子集 CSS，
+   浏览器按 unicode-range 自行挑分片，页面照常显示。font-display:swap，
+   字体没到之前先用系统字体，不阻塞渲染。 */
+(function(){
+"use strict";
+var CACHE_NAME="tizibang-font-v1";
+var CSS_URLS={
+400:"https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css",
+700:"https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-bold.css"
+};
+var facesByWeight=null; /* 解析好的分片表，{400:[...],700:[...]} */
+var loaded={};          /* 已注入 @font-face 的分片 URL */
+var styleEl=null;
+var running=false,rerun=false,fallbackDone=false,timer=null;
+
+function fallback(){
+if(fallbackDone)return;
+fallbackDone=true;
+[400,700].forEach(function(weight){
+var link=document.createElement("link");
+link.rel="stylesheet";
+link.href=CSS_URLS[weight];
+document.head.appendChild(link);
+});
+}
+
+/* 先查 Cache Storage，未命中才走网络，拿到后存入缓存再返回。 */
+function cachedResponse(cache,url){
+return cache.match(url).then(function(hit){
+if(hit)return hit;
+return fetch(url,{mode:"cors",credentials:"omit"}).then(function(res){
+if(!res.ok)throw new Error("font fetch "+res.status+" "+url);
+var copy=res.clone();
+return cache.put(url,copy).then(function(){return res;},function(){return res;});
+});
+});
+}
+
+function parseFaces(cssText,cssUrl,weight){
+var faces=[];
+var blockRe=/@font-face\s*\{([^}]*)\}/g;
+var match;
+while((match=blockRe.exec(cssText))!==null){
+var block=match[1];
+var src=/url\(\s*['"]?([^'")]+)['"]?\s*\)/.exec(block);
+var range=/unicode-range\s*:\s*([^;}]+)/i.exec(block);
+if(!src||!range)continue;
+var ranges=[];
+range[1].split(",").forEach(function(part){
+part=part.trim().replace(/^u\+/i,"");
+if(!part)return;
+if(part.indexOf("?")>=0){
+ranges.push([parseInt(part.replace(/\?/g,"0"),16),parseInt(part.replace(/\?/g,"f"),16)]);
+}else if(part.indexOf("-")>=0){
+var ends=part.split("-");
+ranges.push([parseInt(ends[0],16),parseInt(ends[1],16)]);
+}else{
+var value=parseInt(part,16);
+ranges.push([value,value]);
+}
+});
+ranges.sort(function(a,b){return a[0]-b[0];});
+faces.push({
+weight:weight,
+url:new URL(src[1],cssUrl).href,
+rangeText:range[1].trim(),
+ranges:ranges
+});
+}
+return faces;
+}
+
+/* 按当前文档实际文字挑分片：逐个文本节点看父元素的计算字重，
+   粗体文字只拉 700 分片、常规文字只拉 400 分片，省带宽。
+   搜索框的占位文字与已输入文字也算在内。 */
+function collectCodePoints(){
+var sets={400:new Set(),700:new Set()};
+var weightCache=new Map();
+function weightOf(el){
+if(weightCache.has(el))return weightCache.get(el);
+var weight=parseInt(window.getComputedStyle(el).fontWeight,10);
+if(isNaN(weight))weight=400;
+/* 大于 500 的字重在只有 400/700 两档时都落到 700。 */
+weight=weight>500?700:400;
+weightCache.set(el,weight);
+return weight;
+}
+function add(text,weight){
+if(!text)return;
+for(var i=0;i<text.length;i++){
+var cp=text.codePointAt(i);
+sets[weight].add(cp);
+if(cp>0xffff)i++;
+}
+}
+document.querySelectorAll("input,textarea").forEach(function(el){
+add(el.getAttribute("placeholder"),weightOf(el));
+add(el.value,weightOf(el));
+});
+var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{
+acceptNode:function(node){
+var parent=node.parentElement;
+if(!parent)return NodeFilter.FILTER_REJECT;
+var tag=parent.tagName;
+if(tag==="SCRIPT"||tag==="STYLE"||tag==="NOSCRIPT")return NodeFilter.FILTER_REJECT;
+return node.nodeValue&&node.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+}
+});
+var node;
+while((node=walker.nextNode())!==null)add(node.nodeValue,weightOf(node.parentElement));
+return {
+400:Array.from(sets[400]).sort(function(a,b){return a-b;}),
+700:Array.from(sets[700]).sort(function(a,b){return a-b;})
+};
+}
+
+/* codePoints 与 face.ranges 都已排序，双指针一遍扫完。 */
+function faceNeeded(face,codePoints){
+var i=0,j=0;
+while(i<codePoints.length&&j<face.ranges.length){
+var cp=codePoints[i],lo=face.ranges[j][0],hi=face.ranges[j][1];
+if(cp<lo)i++;
+else if(cp>hi)j++;
+else return true;
+}
+return false;
+}
+
+function load(){
+if(!("caches" in window)||!window.fetch||!window.URL||!URL.createObjectURL||!window.Promise){
+fallback();
+return Promise.resolve();
+}
+return caches.open(CACHE_NAME).then(function(cache){
+/* 清掉旧版本字体缓存，版本号升级时不留垃圾。 */
+if(caches.keys){
+caches.keys().then(function(keys){
+keys.forEach(function(key){
+if(key.indexOf("tizibang-font-")===0&&key!==CACHE_NAME)caches.delete(key);
+});
+}).catch(function(){});
+}
+var ready=facesByWeight?Promise.resolve():Promise.all([400,700].map(function(weight){
+return cachedResponse(cache,CSS_URLS[weight])
+.then(function(res){return res.text();})
+.then(function(cssText){
+var faces=parseFaces(cssText,CSS_URLS[weight],weight);
+if(!faces.length)throw new Error("no @font-face in "+CSS_URLS[weight]);
+return [weight,faces];
+});
+})).then(function(pairs){
+facesByWeight={};
+pairs.forEach(function(pair){facesByWeight[pair[0]]=pair[1];});
+});
+return ready.then(function(){
+var sets=collectCodePoints();
+var needed=[];
+[400,700].forEach(function(weight){
+facesByWeight[weight].forEach(function(face){
+if(!loaded[face.url]&&faceNeeded(face,sets[weight]))needed.push(face);
+});
+});
+if(!needed.length)return null;
+return Promise.all(needed.map(function(face){
+return cachedResponse(cache,face.url)
+.then(function(res){return res.blob();})
+.then(function(blob){
+loaded[face.url]=true;
+return "@font-face{font-family:'LXGW WenKai';font-style:normal;font-weight:"+face.weight+
+";font-display:swap;src:url("+URL.createObjectURL(blob)+") format('woff2');unicode-range:"+
+face.rangeText+";}";
+});
+})).then(function(rules){
+if(!styleEl){
+styleEl=document.createElement("style");
+styleEl.id="lxgw-wenkai-faces";
+document.head.appendChild(styleEl);
+}
+styleEl.textContent+=rules.join("\n")+"\n";
+});
+});
+});
+}
+
+function run(){
+if(fallbackDone)return;
+if(running){rerun=true;return;}
+running=true;
+load().then(function(){
+running=false;
+if(rerun){rerun=false;run();}
+},function(){
+running=false;
+rerun=false;
+fallback();
+});
+}
+
+function schedule(){
+if(timer||fallbackDone)return;
+timer=window.setTimeout(function(){timer=null;run();},250);
+}
+
+/* 搜索结果、排序等后插入的文字若带来新字，补拉缺的分片。 */
+if(window.MutationObserver){
+new MutationObserver(schedule).observe(document.body,{
+childList:true,subtree:true,characterData:true
+});
+}
+document.addEventListener("input",schedule,true);
+
+/* 尽力申请持久化存储，避免浏览器在空间紧张时清掉字体缓存；失败不报错。 */
+if(navigator.storage&&navigator.storage.persist){
+try{
+var persisted=navigator.storage.persist();
+if(persisted&&persisted.catch)persisted.catch(function(){});
+}catch(e){}
+}
+
+run();
 })();
 </script>
 </body>
