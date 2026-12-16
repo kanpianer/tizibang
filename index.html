@@ -445,10 +445,11 @@ backdrop-filter:blur(1.6px);
 mask-image:linear-gradient(to bottom,transparent 0,#000 55%);
 }
 .method-clip:not(.is-collapsed) .method-blur-peek{display:none}
-/* 展开/收起按钮：只有一个，放在整体截断处正下方，与站内药丸按钮同一套
-圆角、内边距与底色（999px / 0 18px / --glass-active 配 --bg）。 */
+/* 展开/收起按钮：只有一个，放在整体截断处正下方并水平居中
+（fit-content 宽度 + 左右 auto 外边距，展开与收起同为一颗按钮、同样居中），
+与站内药丸按钮同一套圆角、内边距与底色（999px / 0 18px / --glass-active 配 --bg）。 */
 .method-toggle{
-display:inline-flex;min-height:44px;margin:12px 0 0;padding:0 18px;border:0;border-radius:999px;
+display:flex;width:fit-content;max-width:100%;min-height:44px;margin:12px auto 0;padding:0 18px;border:0;border-radius:999px;
 align-items:center;justify-content:center;gap:6px;
 font-size:15px;font-weight:720;line-height:1;
 background:var(--glass-active);color:var(--bg);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
