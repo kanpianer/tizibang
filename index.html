@@ -918,7 +918,7 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 <button type="button" class="chip" data-sort="latency" data-label="延迟" aria-pressed="false" aria-label="按延迟排序，从低到高">延迟<span class="sort-arrow" aria-hidden="true"></span></button>
 <button type="button" class="chip" data-sort="stability" data-label="稳定性" aria-pressed="false" aria-label="按稳定性排序，从高到低">稳定<span class="sort-arrow" aria-hidden="true"></span></button>
 <button type="button" class="chip" data-sort="sendChina" data-label="送中率" aria-pressed="false" aria-label="按送中率排序，从低到高">送中<span class="sort-arrow" aria-hidden="true"></span></button>
-<button type="button" class="chip" data-sort="ipRisk" data-label="IP 风险" aria-pressed="false" aria-label="按 IP 风险低风险比例排序，从高到低">风险<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="ipRisk" data-label="IP风险" aria-pressed="false" aria-label="按IP风险排序，从高到低">IP风险<span class="sort-arrow" aria-hidden="true"></span></button>
 <button type="button" class="chip" data-sort="speed" data-label="速度" aria-pressed="false" aria-label="按速度排序，从高到低">速度<span class="sort-arrow" aria-hidden="true"></span></button>
 <button type="button" class="chip" data-sort="unlock" data-label="解锁" aria-pressed="false" aria-label="按解锁排序，从高到低">解锁<span class="sort-arrow" aria-hidden="true"></span></button>
 <button type="button" class="chip" data-sort="age" data-label="成立时长" aria-pressed="false" aria-label="按成立时长排序，从长到短">时长<span class="sort-arrow" aria-hidden="true"></span></button>
@@ -1709,7 +1709,7 @@ var SORT_OPTIONS=[
 {key:"latency",label:"延迟",better:"asc"},
 {key:"stability",label:"稳定性",better:"desc"},
 {key:"sendChina",label:"送中率",better:"asc"},
-{key:"ipRisk",label:"IP 风险",better:"desc"},
+{key:"ipRisk",label:"IP风险",better:"desc"},
 {key:"speed",label:"速度",better:"desc"},
 {key:"unlock",label:"解锁",better:"desc"},
 {key:"age",label:"成立时长",better:"desc"},
@@ -1745,7 +1745,7 @@ return {a:a,metrics:metrics,comp:mode==="ce"?ceComposite(metrics):composite(metr
 }
 /* allowed 是该板块显示的测试项，与页面上该板块的排序按钮一一对应；
 sort 是该板块自己的排序状态，三个板块互不影响。 */
-/* IP 风险只有测机场有，稳定之选不显示风险排序 */
+/* IP风险只有测机场有，稳定之选与翻墙中心不显示IP风险排序按钮 */
 var ALL_SORT_KEYS=SORT_OPTIONS.map(function(o){return o.key;}).filter(function(k){return k!=="ipRisk";});
 var CE_SORT_KEYS=SORT_OPTIONS.map(function(o){return o.key;});
 var POOLS=[
