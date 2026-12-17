@@ -227,7 +227,7 @@ display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:34px;
 
 /* 搜索与筛选：每个板块一份过滤部件，放在该板块机场卡片正上方；
 三个搜索框都是全局搜索，共用同一搜索词，排序状态各板块各自保留（见脚本）。 */
-.toolbar{margin:0 0 16px}
+.toolbar{margin:0 0 16px;position:relative}
 .search{
 display:flex;align-items:center;gap:10px;min-height:56px;
 background:var(--surface);border:0;border-radius:16px;padding:0 16px;
@@ -281,6 +281,37 @@ transition:opacity .18s ease,transform .18s ease;
 .chip:hover{background:var(--surface2);color:var(--ink)}
 .chip.active:hover{color:var(--bg);opacity:.9}
 }
+/* 解锁按钮不直接排序：点击向下弹出服务菜单，未选中时箭头位
+显示 ▾ 提示可展开，选中后按钮显示服务名与方向箭头。 */
+.chip-unlock .sort-arrow{display:inline;font-size:11px}
+/* 解锁服务下拉菜单：挂在过滤部件（.toolbar）下绝对定位，
+不在横滑排序行内，不被其 overflow 裁剪；位置由脚本量着
+解锁按钮设，左右钳在部件宽度内，手机端不溢出。样式与
+主题弹窗一致（同表面、同边框、同阴影、同圆角与内边距），
+颜色全走界面变量，随主题与深浅模式走。 */
+.unlock-menu{
+position:absolute;z-index:25;width:228px;max-width:calc(100vw - 32px);
+background:var(--surface);color:var(--ink);
+border:1px solid var(--glass-border);border-radius:18px;
+box-shadow:var(--glass-shadow);padding:6px;
+transform-origin:top left;
+}
+.unlock-menu:not([hidden]){animation:unlock-pop .22s cubic-bezier(.22,.61,.36,1)}
+@keyframes unlock-pop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.unlock-option{
+display:flex;align-items:center;gap:10px;width:100%;
+min-height:48px;padding:7px 10px;border:0;border-radius:12px;
+background:transparent;color:var(--ink);text-align:left;
+font-size:15px;font-weight:650;white-space:nowrap;
+transition:background .15s ease;
+}
+.unlock-option .u-dir{flex:none;margin-left:auto;padding-left:8px;font-size:13px;color:var(--muted)}
+.unlock-option .u-check{flex:none;width:18px;text-align:center;font-size:15px;font-weight:800;visibility:hidden}
+.unlock-option[aria-checked="true"]{background:var(--surface2);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.unlock-option[aria-checked="true"] .u-check{visibility:visible}
+.unlock-option[aria-checked="true"] .u-dir{color:var(--ink)}
+@media (hover:hover){.unlock-option:hover{background:var(--surface2)}}
+@media (prefers-reduced-motion:reduce){.unlock-menu:not([hidden]){animation:none}}
 
 
 /* 板块 */
@@ -589,16 +620,17 @@ cursor:text;
 .card-wrap img,.card-wrap svg,.card-wrap a,.card img,.card svg,.card a{
 -webkit-user-drag:none;
 }
-/* 过滤排序按钮、访问按钮与「测我的机场」按钮上的文字不可复制：
+/* 过滤排序按钮、访问与评价按钮与「测我的机场」按钮上的文字不可复制：
 禁选中、禁长按菜单，按钮点击不受影响。 */
-.chip,.chip *,.visit-btn,.visit-btn *,.test-airport-btn,.test-airport-btn *,.method-toggle,.method-toggle *{
+.chip,.chip *,.unlock-menu,.unlock-menu *,.visit-btn,.visit-btn *,.review-btn,.review-btn *,.test-airport-btn,.test-airport-btn *,.method-toggle,.method-toggle *{
 user-select:none;-webkit-user-select:none;
 -webkit-touch-callout:none;
 }
 .search input{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
 details.rowd{background:var(--surface);border-radius:16px;margin-bottom:0;overflow:hidden}
 details.rowd>summary{
-display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:56px;
+position:relative;
+display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:106px;
 padding:12px 92px 12px 18px;cursor:pointer;list-style:none;
 }
 details.rowd>summary::-webkit-details-marker{display:none}
@@ -609,7 +641,9 @@ details.rowd .rname{font-weight:740;overflow-wrap:anywhere}
 details.rowd .keyline{font-size:13px;color:var(--muted);flex:1 1 0;min-width:0}
 details.rowd .rscore{margin-left:auto;font-weight:800;font-size:18px;white-space:nowrap}
 details.rowd .rscore small{font-size:12px;color:var(--muted);font-weight:650}
-details.rowd .body{padding:2px 18px 20px;border-top:1px solid var(--line)}
+/* 评价按钮锚在摘要区右下角（见下方 .review-btn），不在展开区内，
+展开区底部只留常规内边距，详情在按钮下方展开、不压按钮。 */
+details.rowd .body{padding:2px 18px 18px;border-top:1px solid var(--line)}
 /* 展开图标：粗线条、圆角端点的折线箭头（SVG 两段线），
 默认收起是向上的 ^、展开后翻折成向下的 V。翻折动画由 JS 逐帧改折线
 顶点与两端位置（见脚本末尾 chevron 段），不整图旋转。
@@ -626,21 +660,39 @@ details.rowd .reason{font-size:14px;margin:12px 0 0}
 details.rowd .reason strong{font-weight:740}
 /* 访问按钮：固定在每张卡片右上角，与展开区同级，不触发点行展开。
 可点击时背景与文字色与顶部选项按钮选中态完全一致（同用
---glass-active / --bg）；没有链接时灰色禁用、无链接，不与可点击混同。 */
-.visit-btn{
+--glass-active / --bg）；没有链接时灰色禁用、无链接，不与可点击混同。
+评价按钮在摘要区右下角，不再紧贴访问按钮：与分数行同一行、右对齐
+（距摘要底 9px，按钮中心与分数行中心对齐）。按钮是摘要的子元素、
+绝对定位锚摘要而非整卡，展开详情时留在原位，详情在它下方展开，
+不随展开区移到最下方；收起展开前后位置不变。
+尺寸、内边距与访问按钮一致，但不带背景、没有描边，纯文字、
+次级文字色，对比度明显低于实底的访问按钮，只作次要入口。
+查不到评价时同样无背景，再降透明度灰色禁用，不放假链接。
+摘要区右侧留白同时给右上角访问与右下角评价让位，
+名称、关键行与分数都不挤压按钮。 */
+.visit-btn,.review-btn{
 position:absolute;top:10px;right:14px;z-index:2;
 min-width:68px;min-height:38px;padding:0 13px;border:0;border-radius:999px;
 display:inline-flex;align-items:center;justify-content:center;gap:3px;
 font-size:13px;font-weight:720;line-height:1;text-decoration:none;
 background:var(--glass-active);color:var(--bg);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
-transition:opacity .18s ease,transform .18s ease;
+transition:opacity .18s ease,transform .18s ease,color .18s ease;
 }
-.visit-btn svg{width:13px;height:13px;flex:none}
-a.visit-btn:active{transform:scale(.96)}
-@media (hover:hover){a.visit-btn:hover{opacity:.92}}
+.review-btn{
+top:auto;bottom:9px;font-weight:650;
+background:transparent;color:var(--muted);
+box-shadow:none;
+}
+.visit-btn svg,.review-btn svg{width:13px;height:13px;flex:none}
+a.visit-btn:active,a.review-btn:active{transform:scale(.96)}
+@media (hover:hover){
+a.visit-btn:hover{opacity:.92}
+a.review-btn:hover{color:var(--ink)}
+}
 .visit-btn.is-disabled{background:var(--surface2);color:var(--muted);opacity:.6;cursor:not-allowed;box-shadow:none}
+.review-btn.is-disabled{background:transparent;color:var(--muted);opacity:.45;cursor:not-allowed;box-shadow:none}
 @media (max-width:760px){
-.visit-btn{right:12px}
+.visit-btn,.review-btn{right:12px}
 details.rowd>summary{padding:12px 90px 12px 14px}
 details.rowd .keyline{flex-basis:100%}
 details.rowd .rscore{margin-left:0}
@@ -844,7 +896,7 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 <div class="verdicts">
 <div class="verdict">
 <div class="label"><span class="dot" style="background:var(--green)" aria-hidden="true"></span>稳定分口径</div>
-<div class="name">入选 27 家</div>
+<div class="name"><span data-count="stable:total">—</span> 家达到入选标准</div>
 <div class="why num">稳定 34、在线 29，可用性占 63，成立时长 6；灯塔加速器新入选，猫猫云保守速度 18.4 Mbps 低于 20 Mbps 门槛退出，良心云升至第一</div>
 </div>
 <div class="verdict">
@@ -861,10 +913,10 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 <section class="panel" id="stable" tabindex="-1" aria-labelledby="stable-title">
 <div class="panel-head">
 <h2 id="stable-title">稳定之选 <span class="src">154 家统一判定</span></h2>
-<p class="lede">30 天存活率 &gt;93% 直接收录，共入选 27 家，显示前 25；其余按同一套无短板门槛判定。榜内按稳定分排，单独权重八项合计 100：稳定与存活 34、在线 29，可用性两项占 63，另有解锁 10、送中 7、速度 7、延迟 6、成立时长 6、测试次数 1。缺项不计分、不按 0 分，已测项权重重新归一，测试次数除权重 1 外还作可信度收缩。已收录与未认证不区别对待，短板照样标注。</p>
+<p class="lede">共 <span data-count="stable:total">—</span> 家达到入选标准，本榜一次只列 <span data-count="stable:shown">—</span> 家<span data-rest="stable:家"></span>。入选口径：30 天存活率 &gt;93% 直接收录，其他机场按同一套无短板门槛判定。榜内按稳定分排，单独权重八项合计 100：稳定与存活 34、在线 29，可用性两项占 63，另有解锁 10、送中 7、速度 7、延迟 6、成立时长 6、测试次数 1。缺项不计分、不按 0 分，已测项权重重新归一，测试次数除权重 1 外还作可信度收缩。已收录与未认证不区别对待，短板照样标注。</p>
 </div>
 <div class="accumulating"><strong>历史积累中。</strong>目前 5&nbsp;天快照，判定用两站已有历史窗口（60 天稳定性 / 30 天存活率）。</div>
-<h3 class="subhead">入选 27 家 · 显示前 25</h3>
+<h3 class="subhead">共 <span data-count="stable:total">—</span> 家达标 · 本榜只列 <span data-count="stable:shown">—</span> 家<span data-rest="stable:家:dot"></span></h3>
 <div class="toolbar" data-pool="stable-cards">
 <form class="search" role="search">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -877,9 +929,9 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 <button type="button" class="chip" data-sort="online" data-label="在线率" aria-pressed="false" aria-label="按在线率排序，从高到低">在线<span class="sort-arrow" aria-hidden="true"></span></button>
 <button type="button" class="chip" data-sort="latency" data-label="延迟" aria-pressed="false" aria-label="按延迟排序，从低到高">延迟<span class="sort-arrow" aria-hidden="true"></span></button>
 <button type="button" class="chip" data-sort="stability" data-label="稳定性" aria-pressed="false" aria-label="按稳定性排序，从高到低">稳定<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip chip-unlock" data-sort="unlock" data-label="解锁" aria-pressed="false" aria-haspopup="menu" aria-expanded="false" aria-label="选择解锁服务，按解锁率排序"><span class="chip-label">解锁</span><span class="sort-arrow" aria-hidden="true">▾</span></button>
 <button type="button" class="chip" data-sort="sendChina" data-label="送中率" aria-pressed="false" aria-label="按送中率排序，从低到高">送中<span class="sort-arrow" aria-hidden="true"></span></button>
 <button type="button" class="chip" data-sort="speed" data-label="速度" aria-pressed="false" aria-label="按速度排序，从高到低">速度<span class="sort-arrow" aria-hidden="true"></span></button>
-<button type="button" class="chip" data-sort="unlock" data-label="解锁" aria-pressed="false" aria-label="按解锁排序，从高到低">解锁<span class="sort-arrow" aria-hidden="true"></span></button>
 <button type="button" class="chip" data-sort="age" data-label="成立时长" aria-pressed="false" aria-label="按成立时长排序，从长到短">时长<span class="sort-arrow" aria-hidden="true"></span></button>
 <button type="button" class="chip" data-sort="tests" data-label="测试次数" aria-pressed="false" aria-label="按测试次数排序，从高到低">测试<span class="sort-arrow" aria-hidden="true"></span></button>
 </div>
@@ -897,8 +949,8 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 <h2 id="cejichang-title">测机场</h2>
 <a class="test-airport-btn" href="https://cejichang.com" target="_blank" rel="noopener noreferrer" title="打开测机场官网测试">测我的机场<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
 </div>
-<p class="src-line"><a class="ext-link" href="https://cejichang.com" target="_blank" rel="noopener" translate="no">cejichang.com</a> · 113 家中显示前 25</p>
-<p class="lede">已核实 66 家 + 近期有名称未认证 47 家，只显示前 25 家。未核实实体 717 个无公开名单，只能收近期出现且有名称者，未收齐。十项加权合计 100，含 IP 风险 9、成立时长 6 与完整度 5；缺失指标不计分、不按 0 分算。</p>
+<p class="src-line"><a class="ext-link" href="https://cejichang.com" target="_blank" rel="noopener" translate="no">cejichang.com</a> · 共收录 <span data-count="cejichang:total">—</span> 家 · 本榜只列 <span data-count="cejichang:shown">—</span> 家</p>
+<p class="lede">已核实 66 家 + 近期有名称未认证 47 家，共 <span data-count="cejichang:total">—</span> 家；本榜一次只列 <span data-count="cejichang:shown">—</span> 家<span data-rest="cejichang:家"></span>。未核实实体 717 个无公开名单，只能收近期出现且有名称者，未收齐。十项加权合计 100，含 IP 风险 9、成立时长 6 与完整度 5；缺失指标不计分、不按 0 分算。</p>
 </div>
 <div class="toolbar" data-pool="cejichang-cards">
 <form class="search" role="search">
@@ -912,10 +964,10 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 <button type="button" class="chip" data-sort="online" data-label="在线率" aria-pressed="false" aria-label="按在线率排序，从高到低">在线<span class="sort-arrow" aria-hidden="true"></span></button>
 <button type="button" class="chip" data-sort="latency" data-label="延迟" aria-pressed="false" aria-label="按延迟排序，从低到高">延迟<span class="sort-arrow" aria-hidden="true"></span></button>
 <button type="button" class="chip" data-sort="stability" data-label="稳定性" aria-pressed="false" aria-label="按稳定性排序，从高到低">稳定<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip chip-unlock" data-sort="unlock" data-label="解锁" aria-pressed="false" aria-haspopup="menu" aria-expanded="false" aria-label="选择解锁服务，按解锁率排序"><span class="chip-label">解锁</span><span class="sort-arrow" aria-hidden="true">▾</span></button>
 <button type="button" class="chip" data-sort="sendChina" data-label="送中率" aria-pressed="false" aria-label="按送中率排序，从低到高">送中<span class="sort-arrow" aria-hidden="true"></span></button>
-<button type="button" class="chip" data-sort="ipRisk" data-label="IP风险" aria-pressed="false" aria-label="按IP风险排序，从高到低">IP风险<span class="sort-arrow" aria-hidden="true"></span></button>
 <button type="button" class="chip" data-sort="speed" data-label="速度" aria-pressed="false" aria-label="按速度排序，从高到低">速度<span class="sort-arrow" aria-hidden="true"></span></button>
-<button type="button" class="chip" data-sort="unlock" data-label="解锁" aria-pressed="false" aria-label="按解锁排序，从高到低">解锁<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="ipRisk" data-label="IP风险" aria-pressed="false" aria-label="按IP风险排序，从高到低">IP风险<span class="sort-arrow" aria-hidden="true"></span></button>
 <button type="button" class="chip" data-sort="age" data-label="成立时长" aria-pressed="false" aria-label="按成立时长排序，从长到短">时长<span class="sort-arrow" aria-hidden="true"></span></button>
 <button type="button" class="chip" data-sort="tests" data-label="测试次数" aria-pressed="false" aria-label="按测试次数排序，从高到低">测试<span class="sort-arrow" aria-hidden="true"></span></button>
 </div>
@@ -933,8 +985,8 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 <h2 id="greatfire-title">翻墙中心</h2>
 <a class="test-airport-btn" href="https://cc.greatfire.org/zh/" target="_blank" rel="noopener noreferrer" title="打开翻墙中心官网测试">测我的机场<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
 </div>
-<p class="src-line"><a class="ext-link" href="https://cc.greatfire.org/zh/" target="_blank" rel="noopener" translate="no">cc.greatfire.org/zh/</a> · 过去 60 天 · 55 款中显示前 25</p>
-<p class="lede">54 款有排名中收录 52 款，其中 Ghelper、FreeBrowser、OpenRung 含代理功能、属于梯子，纳入评价；Karing、Hiddify 2 款纯客户端工具不收；另有明心云、星链、TAG 3 款有名称但无排名。只显示前 25 家，行内标原站排名或无排名。本榜只算本站提供的稳定、延迟、速度、测试次数，另加站外核实的成立时长，五项权重稳定 19、延迟 14、速度 13、成立时长 6、测试次数 1，按实际计入项归一到 100；缺失指标不计分、不按 0 分算。</p>
+<p class="src-line"><a class="ext-link" href="https://cc.greatfire.org/zh/" target="_blank" rel="noopener" translate="no">cc.greatfire.org/zh/</a> · 过去 60 天 · 共收录 <span data-count="greatfire:total">—</span> 款 · 本榜只列 <span data-count="greatfire:shown">—</span> 款</p>
+<p class="lede">54 款有排名中收录 52 款，其中 Ghelper、FreeBrowser、OpenRung 含代理功能、属于梯子，纳入评价；Karing、Hiddify 2 款纯客户端工具不收；另有明心云、星链、TAG 3 款有名称但无排名。共 <span data-count="greatfire:total">—</span> 款，本榜一次只列 <span data-count="greatfire:shown">—</span> 款<span data-rest="greatfire:款"></span>，行内标原站排名或无排名。本榜只算本站提供的稳定、延迟、速度、测试次数，另加站外核实的成立时长，五项权重稳定 19、延迟 14、速度 13、成立时长 6、测试次数 1，按实际计入项归一到 100；缺失指标不计分、不按 0 分算。</p>
 </div>
 <div class="toolbar" data-pool="greatfire-cards">
 <form class="search" role="search">
@@ -966,11 +1018,12 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 <div class="method-group">
 <h3>数据来源与收录范围</h3>
 <ul>
-<li>数据源只限测机场 <a class="ext-link" href="https://cejichang.com" target="_blank" rel="noopener" translate="no">cejichang.com</a> 与翻墙中心 <a class="ext-link" href="https://cc.greatfire.org/zh/" target="_blank" rel="noopener" translate="no">cc.greatfire.org/zh/</a> 两站，唯一例外是成立时长：两站都不提供这一项，逐家站外核实，查询顺序为先查机场推荐站 <a class="ext-link" href="https://jichangtuijian1.com/" target="_blank" rel="noopener" translate="no">jichangtuijian1.com</a>，站上有成立时间或可查运营起点的以该站为准，依据标机场推荐站；该站查不到的再按官网或官方页面自述、官方域名注册时间、最早期可核实公开记录查，卡片详情标注依据类型。名称相近不能确认同一家的不套用该站日期，如七七与猫七七在翻墙中心分开登记、带星云的机场同名多家；查不到的标未提供，不补数。154 家中 128 家有成立时间（机场推荐站 76 家、官网自述 5 家、域名注册 14 家、公开记录 33 家），26 家未提供。</li>
+<li>数据源只限测机场 <a class="ext-link" href="https://cejichang.com" target="_blank" rel="noopener" translate="no">cejichang.com</a> 与翻墙中心 <a class="ext-link" href="https://cc.greatfire.org/zh/" target="_blank" rel="noopener" translate="no">cc.greatfire.org/zh/</a> 两站，站外例外只有成立时长与卡片评价：成立时长两站都不提供，逐家站外核实，查询顺序为先查机场推荐站 <a class="ext-link" href="https://jichangtuijian1.com/" target="_blank" rel="noopener" translate="no">jichangtuijian1.com</a>，站上有成立时间或可查运营起点的以该站为准，依据标机场推荐站；该站查不到的再按官网或官方页面自述、官方域名注册时间、最早期可核实公开记录查，卡片详情标注依据类型。名称相近不能确认同一家的不套用该站日期，如七七与猫七七在翻墙中心分开登记、带星云的机场同名多家；查不到的标未提供，不补数。154 家中 128 家有成立时间（机场推荐站 76 家、官网自述 5 家、域名注册 14 家、公开记录 33 家），26 家未提供。</li>
 <li>测机场已核实 66 家 + 2026-12-13 至 12-17 近期有名称未认证 47 家。翻墙中心过去 60 天 54 款有排名，收录其中 52 款：Ghelper、FreeBrowser、OpenRung 含代理功能、属于梯子，纳入评价，卡片详情注明类型；Karing、Hiddify 等其他纯客户端工具仍不收录；另有明心云、星链、TAG 3 款有名称但无排名。</li>
 <li>测机场已收录取详情页快照、30 天存活率与累计检测，有新报告的以最新报告为准，解锁未测项以 30 天统计补；未认证取近期报告，无名称未认证与直接粘贴节点不收。名称相近未核实为同一家的不合并。IP 风险（在线节点中低风险比例）已核实取详情页检测快照（历史快照在卡片详情标注）、未认证取最新报告，113 家中 86 家有值，其余 27 家未提供、不补数。测机场详情页今日覆盖 66/66 家，未有新报告者沿用既有池数据并标注更新日期，不编快照指标。</li>
 <li>同名合并共 154 家，其中双站都有 14 家。</li>
 <li>每榜只显示前 25 家。</li>
+<li>卡片评价按钮的评价数据取自机场评价仓库 <a class="ext-link" href="https://github.com/kanpianer/pllm" target="_blank" rel="noopener" translate="no">kanpianer/pllm</a> 的结构化文件 <a class="ext-link" href="https://raw.githubusercontent.com/kanpianer/pllm/main/src/data/issues.json" target="_blank" rel="noopener" translate="no">issues.json</a>，按机场名称匹配本站 154 家，同一机场多条取更新时间最新一条，按钮在新窗口打开机场评价站 <a class="ext-link" href="https://pllm.of.to/" target="_blank" rel="noopener" translate="no">pllm.of.to</a> 的对应评价页；名称相近不能确认同一家的不配，查不到评价的按钮灰色禁用。154 家中 34 家有评价。评价只作卡片外链，不进任何评分与判定。</li>
 </ul>
 </div>
 <div class="method-group">
@@ -1033,7 +1086,7 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 </div>
 </section>
 
-<footer>数据来源：<a class="ext-link" href="https://cejichang.com" target="_blank" rel="noopener">测机场</a> · <a class="ext-link" href="https://cc.greatfire.org/zh/" target="_blank" rel="noopener">翻墙中心</a> · <a class="ext-link" href="https://jichangtuijian1.com/" target="_blank" rel="noopener">机场推荐站</a></footer>
+<footer>数据来源：<a class="ext-link" href="https://cejichang.com" target="_blank" rel="noopener">测机场</a> · <a class="ext-link" href="https://cc.greatfire.org/zh/" target="_blank" rel="noopener">翻墙中心</a> · <a class="ext-link" href="https://jichangtuijian1.com/" target="_blank" rel="noopener">机场推荐站</a> · <a class="ext-link" href="https://pllm.of.to/" target="_blank" rel="noopener">机场评价</a></footer>
 </main>
 </div>
 
@@ -1603,6 +1656,64 @@ var url=VISIT_LINKS[a.name];
 if(url)return '<a class="visit-btn" href="'+url+'" target="_blank" rel="noopener noreferrer" aria-label="访问 '+esc(a.name)+'官网" title="打开官网或导航页">访问'+arrow+'</a>';
 return '<button type="button" class="visit-btn is-disabled" disabled aria-label="访问 '+esc(a.name)+'：暂未找到官网" title="暂未找到官网">访问'+arrow+'</button>';
 }
+/* 评价链接：数据改从机场评价仓库的结构化文件获取，不再抓评价站首页。
+2026-12-18 拉取 https://raw.githubusercontent.com/kanpianer/pllm/main/src/data/issues.json
+（约 2.3MB，全部 391 条，含 title、summary、body、updatedAt 等字段），
+按机场名称重新匹配本站 154 家，仍 34 家有评价，与上一版抓首页的结果
+一致、编号不变。按钮链接域名保持 pllm.of.to，每条评价详情页为
+https://pllm.of.to/issue/编号/，这里只存编号，注释里是该条更新日期。
+同一机场多条取 updatedAt 最新一条（精确到时分秒，魔法喵 410 与
+XFLTD 234 同日多条即按此取最新）。名称相近不能确认同一家的不配：
+飞鸟与飞鸟云分开登记，星链云不配星链，红海pro 不配红海Pro兼容版，
+星云机场不配星云（带星云的同名多家，只配名称完全一致的星云一条），
+闪电鼠、闪电猫不配闪电与闪电VPN，三毛机场与三毛机场2.0 均无评价。
+带「机场」通用后缀或中英文名序互换且能确认同一家的照配，
+如白月光机场（byg）、杜卡迪机场、Shanhai山海；大机场一条靠摘要里的
+BigAirport 官方群与大机场.com 确认同一家。日报更新沿用此法：
+拉 issues.json 重新匹配，新机场同样按此口径，查不到的不进表、
+按钮灰色禁用。 */
+var REVIEW_LINKS={
+"linkcube":394,/* 2026/12/05 */
+"白月光":91,/* 2026/12/16 */
+"SSONE":326,/* 2026/10/14 */
+"ssrdog":101,/* 2026/12/14 */
+"飞鸟":336,/* 2026/12/10 */
+"良心云":319,/* 2026/12/01 */
+"赔钱机场":240,/* 2026/10/18 */
+"闪电":338,/* 2026/12/10 */
+"青云梯":238,/* 2026/12/11 */
+"银河云":331,/* 2026/11/02 */
+"now加速":363,/* 2026/11/28 */
+"星云":323,/* 2026/11/26 */
+"龙猫云":353,/* 2026/11/29 */
+"飞鸟云":421,/* 2026/12/17 */
+"贝贝云":167,/* 2026/06/12 */
+"大机场 Big Airport":7,/* 2023/10/09 */
+"渔云CloudFisher":302,/* 2026/12/11 */
+"CyberGuard":230,/* 2026/12/08 */
+"大哥云":161,/* 2026/12/13 */
+"杜卡迪":85,/* 2026/09/26 */
+"FSCloud":129,/* 2025/12/12 */
+"GW树洞":31,/* 2026/04/15 */
+"GW云洞":202,/* 2026/10/16 */
+"Mitce":321,/* 2026/11/30 */
+"魔法喵":410,/* 2026/12/06 */
+"TaiShan Net":195,/* 2026/11/25 */
+"糖果云 Candytally":320,/* 2026/11/13 */
+"XFLTD":234,/* 2026/11/27 */
+"一元机场":270,/* 2026/12/16 */
+"YkkCloud":211,/* 2026/11/29 */
+"宝云":342,/* 2026/10/22 */
+"山海ShanHai":294,/* 2026/11/30 */
+"三分机场":344,/* 2026/10/06 */
+"熊猫cloud":369/* 2026/11/02 */
+};
+function reviewBtnHtml(a){
+var arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
+var id=REVIEW_LINKS[a.name];
+if(id)return '<a class="review-btn" href="https://pllm.of.to/issue/'+id+'/" target="_blank" rel="noopener noreferrer" aria-label="查看 '+esc(a.name)+'的最新评价" title="在机场评价站查看最新评价">评价'+arrow+'</a>';
+return '<button type="button" class="review-btn is-disabled" disabled aria-label="评价 '+esc(a.name)+'：暂无评价" title="暂无评价">评价'+arrow+'</button>';
+}
 function rowHtml(a, opts){
 var comp=opts.comp||composite(opts.metrics);
 var st=STATUS[statusOf(a)];
@@ -1616,6 +1727,7 @@ return '<div class="card-wrap filterable" data-name="'+esc(a.name.toLowerCase())
 +'<span class="keyline num">'+nbspUnits(esc(opts.keyline))+'</span>'
 +'<span class="rscore num">'+Math.round(comp.score)+'<small>&nbsp;分 · '+(opts.mode==="stable"?"已测 "+comp.basis+"/8":opts.mode==="ce"?"已测 "+comp.basis+"/8":"依据 "+comp.basis)+'&nbsp;项</small></span>'
 +'<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><polyline points="'+(opts.open?"4.5,8.5 12,15.5 19.5,8.5":"4.5,15.5 12,8.5 19.5,15.5")+'"/></svg></span>'
++reviewBtnHtml(a)
 +'</summary>'
 +'<div class="body">'
 +(opts.reason?'<p class="reason">'+opts.reason+'</p>':a.note?'<p class="reason"><strong>类型：</strong>'+esc(a.note)+'。</p>':"")
@@ -1699,6 +1811,11 @@ return {a:x.a,fails:x.fails,metrics:stableMetrics(x.a,comp),comp:comp,mode:"stab
 点新测试项先按更优方向排：延迟、送中率从低到高，其余从高到低；
 再点当前选中的测试项，在正序与倒序之间切换，按钮箭头显示当前方向
 （↓ 从高到低，↑ 从低到高）。
+解锁是例外：按钮排在送中前面，点击不直接排序，向下弹出六个解锁
+服务（Netflix、ChatGPT、YouTube Premium、Disney+、Gemini、TikTok），
+点服务按该服务解锁率从高到低排，按钮显示服务名与方向箭头；
+再开菜单点同一服务切换为从低到高，切换其他服务重新从高到低。
+两榜各自保留选的服务与方向；缺该服务数据的排最后、不按 0 算。
 当前榜单没有的测试项不硬凑数据：缺该项的机场无论正序倒序都排在
 有数据者之后，不按 0 处理；同值或同为缺项时按综合分从高到低、
 再按候选池原顺序，保证结果稳定可预期。 */
@@ -1707,16 +1824,25 @@ var SORT_OPTIONS=[
 {key:"online",label:"在线率",better:"desc"},
 {key:"latency",label:"延迟",better:"asc"},
 {key:"stability",label:"稳定性",better:"desc"},
-{key:"sendChina",label:"送中率",better:"asc"},
-{key:"ipRisk",label:"IP风险",better:"desc"},
-{key:"speed",label:"速度",better:"desc"},
 {key:"unlock",label:"解锁",better:"desc"},
+{key:"sendChina",label:"送中率",better:"asc"},
+{key:"speed",label:"速度",better:"desc"},
+{key:"ipRisk",label:"IP风险",better:"desc"},
 {key:"age",label:"成立时长",better:"desc"},
 {key:"tests",label:"测试次数",better:"desc"}
 ];
 function normName(s){return s.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g,"");}
-function sortValue(item,key){
+var UNLOCK_SERVICES=["Netflix","ChatGPT","YouTube Premium","Disney+","Gemini","TikTok"];
+function sortValue(item,key,sort){
 if(key==="score")return item.comp.score;
+/* 解锁按所选服务的解锁率排，不用六项均值；没测该服务
+（含只有翻墙中心数据、没有测机场解锁数据的）返回 null，
+compareItems 把缺项排到最后，0% 是实测值、照常参与排序。 */
+if(key==="unlock"){
+var u=item.a.ce&&item.a.ce.unlock;
+var v=u&&sort?u[sort.service]:null;
+return typeof v==="number"?v:null;
+}
 /* 稳定之选的测试次数取两站较多的一站：样本量看的是任一站的证据量，
 与入选门槛「任一站测试 ≥30 次」同一口径；单站榜只用本站数据。 */
 if(key==="tests"&&item.mode==="stable"){
@@ -1729,7 +1855,7 @@ var d=item.metrics[key];
 return d?d.raw:null;
 }
 function compareItems(x,y,sort){
-var vx=sortValue(x,sort.key),vy=sortValue(y,sort.key);
+var vx=sortValue(x,sort.key,sort),vy=sortValue(y,sort.key,sort);
 if(vx==null&&vy!=null)return 1;
 if(vx!=null&&vy==null)return -1;
 if(vx!=null&&vy!=null&&vx!==vy)return sort.dir==="desc"?vy-vx:vx-vy;
@@ -1748,16 +1874,40 @@ sort 是该板块自己的排序状态，三个板块互不影响。 */
 var ALL_SORT_KEYS=SORT_OPTIONS.map(function(o){return o.key;}).filter(function(k){return k!=="ipRisk";});
 var CE_SORT_KEYS=SORT_OPTIONS.map(function(o){return o.key;});
 var POOLS=[
-{id:"stable",label:"稳定之选",mount:"stable-cards",mode:"stable",defaultOpen:0,allowed:ALL_SORT_KEYS,sort:{key:"score",dir:"desc"},items:stablePassItems},
-{id:"cejichang",label:"测机场",mount:"cejichang-cards",mode:"ce",defaultOpen:0,allowed:CE_SORT_KEYS,sort:{key:"score",dir:"desc"},items:makeItems(AIRPORTS.filter(function(a){return a.ce;}),"ce")},
+{id:"stable",label:"稳定之选",mount:"stable-cards",mode:"stable",defaultOpen:0,allowed:ALL_SORT_KEYS,sort:{key:"score",dir:"desc"},unlock:{service:null,dir:"desc"},items:stablePassItems},
+{id:"cejichang",label:"测机场",mount:"cejichang-cards",mode:"ce",defaultOpen:0,allowed:CE_SORT_KEYS,sort:{key:"score",dir:"desc"},unlock:{service:null,dir:"desc"},items:makeItems(AIRPORTS.filter(function(a){return a.ce;}),"ce")},
 {id:"greatfire",label:"翻墙中心",mount:"greatfire-cards",mode:"gf",defaultOpen:0,allowed:["score","latency","stability","speed","age","tests"],sort:{key:"score",dir:"desc"},items:makeItems(AIRPORTS.filter(function(a){return a.gf;}),"gf")}
 ];
 var poolByMount={};
 POOLS.forEach(function(pool){poolByMount[pool.mount]=pool;});
+/* 每榜一次列出的家数上限；顶部计数文案的总数、列出数、其余数都按
+各榜完整候选池动态算，不写死，避免「入选多少家」与实际列出数混淆。 */
+var POOL_LIMIT=25;
+(function fillPoolCounts(){
+var byId={};
+POOLS.forEach(function(pool){byId[pool.id]=pool;});
+document.querySelectorAll("[data-count]").forEach(function(el){
+var parts=el.getAttribute("data-count").split(":");
+var pool=byId[parts[0]];
+if(!pool)return;
+el.textContent=parts[1]==="shown"?Math.min(POOL_LIMIT,pool.items.length):pool.items.length;
+});
+document.querySelectorAll("[data-rest]").forEach(function(el){
+var parts=el.getAttribute("data-rest").split(":");
+var pool=byId[parts[0]];
+if(!pool)return;
+var rest=pool.items.length-Math.min(POOL_LIMIT,pool.items.length);
+var sep=parts[2]==="dot"?" · ":"，";
+el.textContent=rest>0?sep+"其余 "+rest+" "+parts[1]+"可用搜索查看":sep+"已全部列出";
+});
+})();
 /* 当前排序项不在该板块显示的测试项里时回到综合分，
 不留下没有对应按钮的排序状态。 */
 function ensurePoolSort(pool){
 if(pool.allowed.indexOf(pool.sort.key)===-1)pool.sort={key:"score",dir:"desc"};
+/* 解锁排序必须带具体服务，没有服务就回到综合分，
+不留下按均值或无服务硬排的状态。 */
+if(pool.sort.key==="unlock"&&UNLOCK_SERVICES.indexOf(pool.sort.service)===-1)pool.sort={key:"score",dir:"desc"};
 return pool.sort;
 }
 var countEl=document.getElementById("count");
@@ -1790,7 +1940,7 @@ var ranked=rankedPool(pool);
 var matched=ranked.ordered.filter(function(item){
 return !q||normName(item.a.name).indexOf(q)!==-1;
 });
-var shown=matched.slice(0,25);
+var shown=matched.slice(0,POOL_LIMIT);
 mount.innerHTML=shown.map(function(x,i){
 return rowHtml(x.a,{
 metrics:x.metrics,comp:x.comp,mode:pool.mode,
@@ -1971,19 +2121,177 @@ var active=key===sort.key;
 chip.classList.toggle("active",active);
 chip.setAttribute("aria-pressed",active?"true":"false");
 var arrow=chip.querySelector(".sort-arrow");
+if(key==="unlock"){
+/* 解锁按钮显示本榜保留的服务名（没选过显示「解锁」）；
+正在按解锁排时箭头是方向，否则是 ▾ 提示点击展开菜单。 */
+var service=pool.unlock?pool.unlock.service:null;
+var chipLabel=chip.querySelector(".chip-label");
+if(chipLabel)chipLabel.textContent=service||"解锁";
+if(arrow)arrow.textContent=active?(sort.dir==="desc"?"↓":"↑"):"▾";
+chip.setAttribute("aria-label",active
+?"按"+service+"解锁率排序，当前"+dirLabel(sort.dir)+"，点击选择解锁服务，再点同一服务切换为"+dirLabel(sort.dir==="desc"?"asc":"desc")
+:service
+?"选择解锁服务排序，当前选"+service+"、"+dirLabel(pool.unlock.dir)+"，点同一服务切换方向，点其他服务从高到低排"
+:"选择解锁服务，按该服务解锁率排序");
+return;
+}
 if(arrow)arrow.textContent=active?(sort.dir==="desc"?"↓":"↑"):"";
 chip.setAttribute("aria-label",active
 ?"按"+label+"排序，当前"+dirLabel(sort.dir)+"，再点切换为"+dirLabel(sort.dir==="desc"?"asc":"desc")
 :"按"+label+"排序，"+dirLabel(opt?opt.better:"desc"));
 });
 }
+/* 解锁服务菜单：每个有解锁按钮的榜一份，挂在该榜过滤部件
+（.toolbar）下、排序行下方绝对定位，不进横滑行、不被裁剪。
+同一时间只开一份；点菜单外、再点解锁按钮、Esc、横滑排序行
+或窗口尺寸变化都关闭。菜单与按钮文字不可复制（见样式与
+下方防复制段）。 */
+var unlockMenus=[];
+function refreshUnlockMenu(entry){
+var pool=entry.pool;
+entry.options.forEach(function(option){
+var service=option.getAttribute("data-service");
+var selected=!!(pool.unlock&&pool.unlock.service===service);
+option.setAttribute("aria-checked",selected?"true":"false");
+var dir=option.querySelector(".u-dir");
+if(dir)dir.textContent=selected?(pool.unlock.dir==="desc"?"↓":"↑"):"";
+option.setAttribute("aria-label",selected
+?"按"+service+"解锁率排序，当前"+dirLabel(pool.unlock.dir)+"，再点切换为"+dirLabel(pool.unlock.dir==="desc"?"asc":"desc")
+:"按"+service+"解锁率从高到低排序");
+});
+}
+function closeUnlockMenus(except){
+unlockMenus.forEach(function(entry){
+if(entry===except)return;
+entry.menu.hidden=true;
+entry.chip.setAttribute("aria-expanded","false");
+});
+}
+function openUnlockMenu(entry,focusOption){
+closeUnlockMenus(entry);
+refreshUnlockMenu(entry);
+entry.menu.hidden=false;
+entry.chip.setAttribute("aria-expanded","true");
+/* 量着按钮定位：菜单顶边在排序行下方 6px，左缘与按钮
+左缘对齐，再钳进过滤部件宽度内，靠右时不溢出屏幕。 */
+var toolbar=entry.chip.closest(".toolbar");
+var chipsEl=entry.chip.closest(".chips");
+var tRect=toolbar.getBoundingClientRect();
+var cRect=entry.chip.getBoundingClientRect();
+var rowRect=chipsEl?chipsEl.getBoundingClientRect():cRect;
+entry.menu.style.top=(rowRect.bottom-tRect.top+6)+"px";
+var maxLeft=Math.max(0,tRect.width-entry.menu.offsetWidth);
+var left=Math.min(Math.max(0,cRect.left-tRect.left),maxLeft);
+entry.menu.style.left=left+"px";
+if(focusOption){
+var target=entry.menu.querySelector('[aria-checked="true"]')||entry.options[0];
+if(target)target.focus({preventScroll:true});
+}
+}
+function selectUnlockService(pool,service){
+if(!pool.unlock)pool.unlock={service:null,dir:"desc"};
+/* 点同一服务切换递增/递减，切换其他服务重新递减。 */
+if(pool.unlock.service===service){
+pool.unlock.dir=pool.unlock.dir==="desc"?"asc":"desc";
+}else{
+pool.unlock.service=service;
+pool.unlock.dir="desc";
+}
+pool.sort={key:"unlock",dir:pool.unlock.dir,service:service};
+closeUnlockMenus(null);
+updateSortButtons();
+/* 按钮变宽（服务名）后保证它在横滑行内完整可见。 */
 sortChips.forEach(function(chip){
-chip.addEventListener("click",function(){
+if(chipPool(chip)!==pool||chip.getAttribute("data-sort")!=="unlock")return;
+var row=chip.closest(".chips");
+if(!row)return;
+var rRect=row.getBoundingClientRect(),cRect=chip.getBoundingClientRect();
+if(cRect.right>rRect.right)row.scrollLeft+=cRect.right-rRect.right+2;
+else if(cRect.left<rRect.left)row.scrollLeft-=rRect.left-cRect.left+2;
+});
+/* 先对完整候选池排序再显示前 25、搜索显示实际排名，
+都走原有 rankedPool，缺该服务数据的排最后。 */
+if(globalSearchActive)renderGlobal(currentQuery());
+else renderPool(pool,currentQuery());
+}
+sortChips.forEach(function(chip){
+if(chip.getAttribute("data-sort")!=="unlock")return;
+var pool=chipPool(chip);
+var toolbar=chip.closest(".toolbar");
+if(!pool||!toolbar)return;
+var menu=document.createElement("div");
+menu.className="unlock-menu";
+menu.setAttribute("role","menu");
+menu.setAttribute("aria-label","选择解锁服务");
+menu.hidden=true;
+var entry={pool:pool,chip:chip,menu:menu,options:[]};
+UNLOCK_SERVICES.forEach(function(service){
+var option=document.createElement("button");
+option.type="button";
+option.className="unlock-option";
+option.setAttribute("role","menuitemradio");
+option.setAttribute("aria-checked","false");
+option.setAttribute("data-service",service);
+var name=document.createElement("span");
+name.textContent=service;
+var dir=document.createElement("span");
+dir.className="u-dir";
+dir.setAttribute("aria-hidden","true");
+var check=document.createElement("span");
+check.className="u-check";
+check.setAttribute("aria-hidden","true");
+check.textContent="✓";
+option.appendChild(name);
+option.appendChild(dir);
+option.appendChild(check);
+option.addEventListener("click",function(){selectUnlockService(pool,service);});
+menu.appendChild(option);
+entry.options.push(option);
+});
+menu.addEventListener("keydown",function(event){
+var idx=entry.options.indexOf(document.activeElement);
+if(idx===-1)return;
+var next=null;
+if(event.key==="ArrowDown")next=entry.options[(idx+1)%entry.options.length];
+else if(event.key==="ArrowUp")next=entry.options[(idx-1+entry.options.length)%entry.options.length];
+else if(event.key==="Home")next=entry.options[0];
+else if(event.key==="End")next=entry.options[entry.options.length-1];
+if(next){event.preventDefault();next.focus({preventScroll:true});}
+});
+toolbar.appendChild(menu);
+unlockMenus.push(entry);
+});
+document.addEventListener("click",function(event){
+var el=event.target;
+if(el&&typeof el.closest==="function"&&el.closest(".unlock-menu,.chip-unlock"))return;
+closeUnlockMenus(null);
+});
+document.addEventListener("keydown",function(event){
+if(event.key!=="Escape")return;
+var open=null;
+unlockMenus.forEach(function(entry){if(!entry.menu.hidden)open=entry;});
+if(!open)return;
+closeUnlockMenus(null);
+open.chip.focus({preventScroll:true});
+});
+window.addEventListener("resize",function(){closeUnlockMenus(null);});
+sortChips.forEach(function(chip){
+chip.addEventListener("click",function(event){
 var pool=chipPool(chip);
 if(!pool)return;
 var sort=ensurePoolSort(pool);
 var key=chip.getAttribute("data-sort");
 if(pool.allowed.indexOf(key)===-1)return;
+if(key==="unlock"){
+/* 点击解锁只展开/收起服务菜单，不直接改排序。 */
+var entry=null;
+unlockMenus.forEach(function(e){if(e.chip===chip)entry=e;});
+if(!entry)return;
+if(entry.menu.hidden)openUnlockMenu(entry,event.detail===0);
+else closeUnlockMenus(null);
+return;
+}
+closeUnlockMenus(null);
 if(key===sort.key){
 sort.dir=sort.dir==="desc"?"asc":"desc";
 }else{
@@ -2002,6 +2310,8 @@ else renderPool(pool,currentQuery());
 /* 横滑按钮行时手指拖动不算点按：拖动距离明显就吞掉随后的点击，
 免得滑完行顺带改了排序。分类滑动手势另在下方排除整个过滤部件。 */
 document.querySelectorAll(".chips").forEach(function(chipsEl){
+/* 横滑排序行时解锁按钮移位，菜单位置随之失效，直接关闭。 */
+chipsEl.addEventListener("scroll",function(){closeUnlockMenus(null);},{passive:true});
 var chipTouchX=null,chipDragged=false;
 chipsEl.addEventListener("touchstart",function(event){
 chipTouchX=event.touches.length===1?event.touches[0].clientX:null;
@@ -2171,7 +2481,7 @@ if(event.touches.length!==1)return;
 var touch=event.touches[0];
 if(touch.clientX<24||touch.clientX>window.innerWidth-24)return;
 var el=event.target;
-if(el&&typeof el.closest==="function"&&el.closest("input,textarea,select,[contenteditable='true'],.visit-btn,.test-airport-btn,.toolbar"))return;
+if(el&&typeof el.closest==="function"&&el.closest("input,textarea,select,[contenteditable='true'],.visit-btn,.review-btn,.test-airport-btn,.toolbar"))return;
 startX=touch.clientX;startY=touch.clientY;startTime=Date.now();tracking=true;
 },{passive:true});
 /* 横向意图一明确就接管手势：阻止浏览器把横向拖动当成历史
@@ -2210,7 +2520,7 @@ event.stopPropagation();
 /* 机场卡片防误触的脚本兜底：CSS 的 user-select 与
 -webkit-touch-callout 已挡住选中和 iOS 长按菜单，这里再拦
 Android 长按与桌面右键的复制菜单、文字选中起始和图标/链接拖拽，
-范围只限机场卡片内部，外加过滤排序、访问与「测我的机场」
+范围只限机场卡片内部，外加过滤排序、访问、评价与「测我的机场」
 按钮本身。机场名称是唯一例外：选中、长按菜单与拖拽一律放行，
 只拦名称选中手势（拖选或长按）松手时补发的那一下点击，
 免得复制名称的同时把卡片展开或收起；轻点名称仍照常展开。
@@ -2221,7 +2531,7 @@ var el=event.target;
 return !!(el&&typeof el.closest==="function"&&el.closest(selector));
 }
 var NAME=".card-wrap .rname,.card .airport-name";
-var NO_COPY_BTN=".chip,.visit-btn,.test-airport-btn,.method-toggle";
+var NO_COPY_BTN=".chip,.unlock-menu,.visit-btn,.review-btn,.test-airport-btn,.method-toggle";
 ["contextmenu","selectstart","dragstart"].forEach(function(type){
 document.addEventListener(type,function(event){
 if(closest(event,NAME))return;
@@ -2247,6 +2557,12 @@ suppressSummaryClickUntil=0;
 event.preventDefault();
 event.stopPropagation();
 }
+},true);
+/* 评价按钮在摘要区内（锚摘要右下角，展开时留在原位）：点它只开
+评价页、不展开收起卡片。捕获阶段拦下冒泡到摘要的那一下，
+不 preventDefault，链接照常在新窗口打开。 */
+document.addEventListener("click",function(event){
+if(closest(event,".review-btn"))event.stopPropagation();
 },true);
 })();
 
