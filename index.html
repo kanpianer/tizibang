@@ -949,8 +949,8 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 <h2 id="cejichang-title">测机场</h2>
 <a class="test-airport-btn" href="https://cejichang.com" target="_blank" rel="noopener noreferrer" title="打开测机场官网测试">测我的机场<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
 </div>
-<p class="src-line"><a class="ext-link" href="https://cejichang.com" target="_blank" rel="noopener" translate="no">cejichang.com</a> · 共收录 <span data-count="cejichang:total">—</span> 家 · 本榜只列 <span data-count="cejichang:shown">—</span> 家</p>
-<p class="lede">已核实 66 家 + 近期有名称未认证 70 家，共 <span data-count="cejichang:total">—</span> 家；本榜一次只列 <span data-count="cejichang:shown">—</span> 家<span data-rest="cejichang:家"></span>。未核实实体 727 个无公开名单，只能收近期出现且有名称者，未收齐。十项加权合计 100，含 IP 风险 9、成立时长 6 与完整度 5；缺失指标不计分、不按 0 分算。</p>
+<p class="src-line"><a class="ext-link" href="https://cejichang.com" target="_blank" rel="noopener" translate="no">cejichang.com</a> · 本榜共 <span data-count="cejichang:total">—</span> 家 · 本榜只列 <span data-count="cejichang:shown">—</span> 家</p>
+<p class="lede">已核实 66 家 + 近期有名称未认证 70 家，共收录 <span data-ce-collected>—</span> 家；已测测试项少于 5 项的 <span data-ce-excluded>—</span> 家不进本榜，本榜共 <span data-count="cejichang:total">—</span> 家，一次只列 <span data-count="cejichang:shown">—</span> 家<span data-rest="cejichang:家"></span>。未核实实体 727 个无公开名单，只能收近期出现且有名称者，未收齐。十项加权合计 100：在线 22、存活 22、解锁 11、延迟 10、速度 10、IP 风险 8、送中 6、成立时长 5、完整度 5、测试次数 1；缺失指标不计分、不按 0 分算。</p>
 </div>
 <div class="toolbar" data-pool="cejichang-cards">
 <form class="search" role="search">
@@ -1028,16 +1028,16 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 </div>
 <div class="method-group">
 <h3>两站榜内综合分怎么算</h3>
-<p>测机场榜与翻墙中心榜各自站内排名，满分 100。测机场榜十项加权合计 100，完整度在合计内，不再单独另算：</p>
+<p>测机场榜与翻墙中心榜各自站内排名，满分 100。测机场榜十项加权合计 100，完整度在合计内单独计 5 分、其余九项归一到 95：</p>
 <ul class="weights">
-<li>在线 19</li>
-<li>存活 17</li>
-<li>解锁 13</li>
-<li>延迟 11</li>
-<li>速度 11</li>
-<li>IP 风险 9</li>
-<li>送中 8</li>
-<li>成立时长 6</li>
+<li>在线 22</li>
+<li>存活 22</li>
+<li>解锁 11</li>
+<li>延迟 10</li>
+<li>速度 10</li>
+<li>IP 风险 8</li>
+<li>送中 6</li>
+<li>成立时长 5</li>
 <li>完整度 5</li>
 <li>测试次数 1</li>
 </ul>
@@ -1049,13 +1049,13 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 <li>成立时长 6</li>
 <li>测试次数 1</li>
 </ul>
-<p>两站榜内延迟、速度、测试次数按本站名次换算；解锁取已测服务均值；IP 风险分等于在线节点中低风险比例的百分比原值，越高越好。成立时长封顶三年分段线性换分：三个月以内 0 分、半年 25 分、一年 50 分、两年 75 分、三年及以上 100 分，锚点之间线性；只有年份可查的按年中计。测机场完整度分 = 已测项数 ÷ 8 × 100，八项为在线率、30 天存活率、延迟、解锁、送中率、IP 风险、速度、测试次数，成立时长不进完整度；解锁只要有任一服务实测即算已测、全部未测才算缺项；缺项不计分，其余已测项按权重归一到 95 分部分，再加完整度分 × 5%，测全八项完整度分 100，测四项 50。IP 风险只进测机场榜，稳定之选与翻墙中心榜不引入。稳定之选不用这套站内综合分，改用下方单独权重算稳定分跨站比较，两套权重互不影响。</p>
+<p>两站榜内延迟、速度、测试次数按本站名次换算；解锁取已测服务均值；IP 风险分等于在线节点中低风险比例的百分比原值，越高越好。成立时长封顶三年分段线性换分：三个月以内 0 分、半年 25 分、一年 50 分、两年 75 分、三年及以上 100 分，锚点之间线性；只有年份可查的按年中计。测机场完整度分 = 已测项数 ÷ 8 × 100，八项为在线率、30 天存活率、延迟、解锁、送中率、IP 风险、速度、测试次数，成立时长不进完整度；解锁只要有任一服务实测即算已测、全部未测才算缺项；缺项不计分，其余已测项按权重归一到 95 分部分，再加完整度分 × 5%，测全八项完整度分 100，测五项 62.5。已测测试项少于 5 项（4 项及以下）的机场不进测机场榜，不计入该榜总数，搜索的测机场分组也不出现；稳定之选与翻墙中心不受此排除影响，收录总数不变。IP 风险只进测机场榜，稳定之选与翻墙中心榜不引入。稳定之选不用这套站内综合分，改用下方单独权重算稳定分跨站比较，两套权重互不影响。</p>
 </div>
 <div class="method-group">
 <h3>缺失指标怎么处理</h3>
 <ul>
 <li>稳定之选：缺项不计分，不按 0 分算，剩余已测项的权重重新归一，卡片标已测项数，如已测 5/8 项。</li>
-<li>测机场榜：缺项同样不计分、已测项权重归一到 95 分部分，但缺测试项会拉低完整度分，完整度占综合分 5%（十项合计 100 内），卡片标已测项数，如已测 5/8 项。翻墙中心榜：缺项不计分，不按 0 分算，剩余指标的权重重新归一，成立时长未提供的同样不计入。</li>
+<li>测机场榜：先排除已测测试项少于 5 项者（4 项及以下不进榜、不计入该榜总数、搜索的测机场分组也不出现，稳定之选与翻墙中心不受影响）；榜内缺项同样不计分、其余九项按已测权重归一到 95 分部分、完整度 5 分单独计，但缺测试项会拉低完整度分，完整度占综合分 5%（十项合计 100 内），卡片标已测项数，如已测 5/8 项。翻墙中心榜：缺项不计分，不按 0 分算，剩余指标的权重重新归一，成立时长未提供的同样不计入。</li>
 </ul>
 </div>
 <div class="method-group">
@@ -1288,17 +1288,19 @@ var STABLE_METRICS = [
 {key:"age", label:"成立时长"},
 {key:"tests", label:"测试次数"}
 ];
-/* 测机场榜十项合计 100，完整度在内：八项测试指标加成立时长权重合计 95，
-完整度占 5，成立时长不进完整度分母。IP 风险只进测机场榜。 */
+/* 测机场榜十项合计 100，完整度在内：在线 22、存活 22、解锁 11、延迟 10、
+速度 10、IP 风险 8、送中 6、成立时长 5、测试次数 1，九项合计 95；
+完整度占 5、单独计，成立时长不进完整度分母。IP 风险只进测机场榜。
+日报更新沿用此权重与下方已测少于 5 项的排除规则。 */
 var CE_METRICS = [
-{key:"online", label:"在线率", weight:19},
-{key:"stability", label:"稳定性", weight:17},
-{key:"latency", label:"延迟", weight:11},
-{key:"unlock", label:"不同服务解锁", weight:13, wide:true},
-{key:"sendChina", label:"送中率", weight:8},
-{key:"ipRisk", label:"IP 风险", weight:9},
-{key:"speed", label:"速度", weight:11},
-{key:"age", label:"成立时长", weight:6},
+{key:"online", label:"在线率", weight:22},
+{key:"stability", label:"稳定性", weight:22},
+{key:"latency", label:"延迟", weight:10},
+{key:"unlock", label:"不同服务解锁", weight:11, wide:true},
+{key:"sendChina", label:"送中率", weight:6},
+{key:"ipRisk", label:"IP 风险", weight:8},
+{key:"speed", label:"速度", weight:10},
+{key:"age", label:"成立时长", weight:5},
 {key:"tests", label:"测试次数", weight:1}
 ];
 function clamp(x){ return Math.max(0, Math.min(100, x));}
@@ -1351,15 +1353,17 @@ if(d){ sum += (d.score!=null? d.score: metricScore(m.key, d.raw))*m.weight; wsum
 });
 return {score: wsum? sum/wsum: 0, basis: basis};
 }
-/* 测机场榜十项合计 100，完整度在内不再另算：权重在线 19、存活 17、
-解锁 13、延迟 11、速度 11、IP 风险 9、送中 8、成立时长 6、
-测试次数 1，合计 95；完整度占 5。
+/* 测机场榜十项合计 100，完整度在内：权重在线 22、存活 22、
+解锁 11、延迟 10、速度 10、IP 风险 8、送中 6、成立时长 5、
+测试次数 1，九项合计 95；完整度占 5、单独计。
 完整度分母仍是八个测试项（在线率、30 天存活率、延迟、解锁、送中率、
 IP 风险、速度、测试次数），成立时长不进完整度；已测项数即这八项中
 ceMetrics 实际放入的指标数（解锁只要有任一服务实测就放入、算已测，
 全部未测才不放入、算缺项）。
-完整度分 = 已测项数 / 8 × 100；缺项不计分，其余已测项
-按权重归一到 95 分部分，再加完整度分 × 5%，满分 100。 */
+完整度分 = 已测项数 / 8 × 100；缺项不计分、不进分子也不进
+权重分母，其余九项按已测权重归一到 95 分部分，再加完整度分
+× 5%，满分 100。已测项数（basis）同时作候选池排除依据：
+少于 5 项不进测机场榜，见 POOLS 前的 ceItems。 */
 function ceComposite(metrics){
 var sum=0, wsum=0, basis=0;
 CE_METRICS.forEach(function(m){
@@ -1904,9 +1908,19 @@ sort 是该板块自己的排序状态，三个板块互不影响。 */
 /* IP风险只有测机场有，稳定之选与翻墙中心不显示IP风险排序按钮 */
 var ALL_SORT_KEYS=SORT_OPTIONS.map(function(o){return o.key;}).filter(function(k){return k!=="ipRisk";});
 var CE_SORT_KEYS=SORT_OPTIONS.map(function(o){return o.key;});
+/* 测机场榜候选池排除已测测试项少于 5 项的机场：已测 4 项及以下
+（comp.basis，即在线、存活、延迟、解锁、送中、速度、IP 风险、
+测试次数八项中实际已测数，成立时长不算）不进测机场榜、不计入
+该榜总数，全局搜索的测机场分组也只查本池、同样不出现。
+稳定之选与翻墙中心各自建池，不受此排除影响；AIRPORTS 收录总数
+不变。日报更新沿用：换数据后本过滤自动生效，顶部收录数、
+排除数与榜内总数都动态计算，不写死。 */
+var ceAllItems=makeItems(AIRPORTS.filter(function(a){return a.ce;}),"ce");
+var ceItems=ceAllItems.filter(function(item){return item.comp.basis>=5;});
+var CE_EXCLUDED_COUNT=ceAllItems.length-ceItems.length;
 var POOLS=[
 {id:"stable",label:"稳定之选",mount:"stable-cards",mode:"stable",defaultOpen:0,allowed:ALL_SORT_KEYS,sort:{key:"score",dir:"desc"},unlock:{service:null,dir:"desc"},items:stablePassItems},
-{id:"cejichang",label:"测机场",mount:"cejichang-cards",mode:"ce",defaultOpen:0,allowed:CE_SORT_KEYS,sort:{key:"score",dir:"desc"},unlock:{service:null,dir:"desc"},items:makeItems(AIRPORTS.filter(function(a){return a.ce;}),"ce")},
+{id:"cejichang",label:"测机场",mount:"cejichang-cards",mode:"ce",defaultOpen:0,allowed:CE_SORT_KEYS,sort:{key:"score",dir:"desc"},unlock:{service:null,dir:"desc"},items:ceItems},
 {id:"greatfire",label:"翻墙中心",mount:"greatfire-cards",mode:"gf",defaultOpen:0,allowed:["score","latency","stability","speed","age","tests"],sort:{key:"score",dir:"desc"},items:makeItems(AIRPORTS.filter(function(a){return a.gf;}),"gf")}
 ];
 var poolByMount={};
@@ -1915,6 +1929,8 @@ POOLS.forEach(function(pool){poolByMount[pool.mount]=pool;});
 各榜完整候选池动态算，不写死，避免「入选多少家」与实际列出数混淆。 */
 var POOL_LIMIT=25;
 (function fillPoolCounts(){
+document.querySelectorAll("[data-ce-collected]").forEach(function(el){el.textContent=ceAllItems.length;});
+document.querySelectorAll("[data-ce-excluded]").forEach(function(el){el.textContent=CE_EXCLUDED_COUNT;});
 var byId={};
 POOLS.forEach(function(pool){byId[pool.id]=pool;});
 document.querySelectorAll("[data-count]").forEach(function(el){
