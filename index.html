@@ -693,16 +693,18 @@ a.review-btn:hover{color:var(--ink)}
 }
 .visit-btn.is-disabled{background:var(--surface2);color:var(--muted);opacity:.6;cursor:not-allowed;box-shadow:none}
 .review-btn.is-disabled{background:transparent;color:var(--muted);opacity:.45;cursor:not-allowed;box-shadow:none}
-/* 测试报告：展开详情顶部右侧一列两行，每行来源名在前、按钮在后
-（翻墙中心 测试报告 / 测机场 测试报告），落在入选理由与长处文字
-右侧的空白处；左侧文字相应收窄、与按钮列并排不被遮挡，手机宽度
-靠左侧文字换行吸收、不溢出。按钮底色用主题点缀色 --accent，
+/* 测试报告：展开详情顶部两行浮在右上角，每行来源名在前、按钮在后
+（翻墙中心 测试报告 / 测机场 测试报告）。按钮组 float:right，
+入选理由与长处文字在按钮高度内环绕其左侧，过了按钮底部恢复
+整行宽度填满，不再留一整列空白；下方指标区由 clearfix 隔开、
+不与按钮重叠。按钮底色用主题点缀色 --accent，
 与访问按钮的选中色 --glass-active 明显不同；没有对应报告时
 灰色禁用、无假链接，两行对齐保持版式一致。按钮在展开区内、
 不在摘要里，点击只开报告页、不触发展开收起。 */
-.detail-top{display:flex;align-items:flex-start;gap:18px}
-.detail-text{flex:1 1 auto;min-width:0}
-.report-links{flex:none;display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.detail-top::after{content:"";display:block;clear:both}
+.detail-text{min-width:0}
+.detail-text .oneline{max-width:none}
+.report-links{float:right;display:flex;flex-direction:column;gap:8px;margin:12px 0 10px 16px}
 .report-row{display:flex;align-items:center;gap:8px}
 .report-src{flex:none;width:52px;font-size:13px;font-weight:650;color:var(--muted);white-space:nowrap}
 .report-btn{
@@ -717,7 +719,7 @@ a.report-btn:active{transform:scale(.96)}
 @media (hover:hover){a.report-btn:hover{opacity:.92}}
 .report-btn.is-disabled{background:var(--surface2);color:var(--muted);opacity:.6;cursor:not-allowed;box-shadow:none}
 @media (max-width:760px){
-.detail-top{gap:12px}
+.report-links{margin-left:12px}
 .report-src{width:50px;font-size:12px}
 .report-row{gap:7px}
 .report-btn{min-width:82px;padding:0 10px}
@@ -1935,7 +1937,8 @@ var id=REVIEW_LINKS[a.name];
 if(id)return '<a class="review-btn" href="https://pllm.of.to/issue/'+id+'/" target="_blank" rel="noopener noreferrer" aria-label="查看 '+esc(a.name)+'的最新评价" title="在机场评价站查看最新评价">评价'+arrow+'</a>';
 return '<button type="button" class="review-btn is-disabled" disabled aria-label="评价 '+esc(a.name)+'：暂无评价" title="暂无评价">评价'+arrow+'</button>';
 }
-/* 测试报告链接：展开详情顶部右侧两行，来源名在前、按钮在后，
+/* 测试报告链接：展开详情顶部两行浮在右上角（DOM 中排在文字前，
+float 后文字环绕、按钮下方恢复整宽），来源名在前、按钮在后，
 按钮文字都是「测试报告」，新窗口打开对应机场在该站的报告页。
 翻墙中心地址 https://cc.greatfire.org/zh/provider/<slug>，slug 多为
 原站显示名（中文名原样、MESL 作 mesl、Bitz+Net 作 bitznet、
@@ -1981,11 +1984,11 @@ return '<div class="card-wrap filterable" data-name="'+esc(a.name.toLowerCase())
 +'<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><polyline points="'+(opts.open?"4.5,8.5 12,15.5 19.5,8.5":"4.5,15.5 12,8.5 19.5,15.5")+'"/></svg></span>'
 +reviewBtnHtml(a)
 +'</summary>'
-+'<div class="body"><div class="detail-top"><div class="detail-text">'
++'<div class="body"><div class="detail-top">'+reportLinksHtml(a)+'<div class="detail-text">'
 +(opts.reason?'<p class="reason">'+opts.reason+'</p>':a.note?'<p class="reason"><strong>类型：</strong>'+esc(a.note)+'。</p>':"")
 +(opts.mode==="ce"?'<p class="reason num"><strong>完整度：</strong>已测 '+comp.basis+'/8 项，完整度分 '+fmt(comp.completeness)+'，占综合分 5%（十项合计 100 内）；缺项按 50 分计，样本 n='+comp.sampleN+' 向 60 收缩。</p>':"")
 +'<p class="oneline">'+nbspUnits(opts.verdict)+'</p>'
-+'</div>'+reportLinksHtml(a)+'</div>'
++'</div></div>'
 +metricsHtml(opts.metrics,opts.mode,a)
 +'</div></details>'
 +visitBtnHtml(a)
