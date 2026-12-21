@@ -63,6 +63,7 @@ color-scheme:light dark;
 --glass-active:rgba(20,28,36,.82);--glass-hover:rgba(255,255,255,.55);
 --to-top-face:#f9fafb;--to-top-face-hover:#ffffff;
 --link:#1e5a96;--link-hover:#144670;--link-head:#245a8a;--link-head-hover:#173f63;
+--accent:#1e5a96;--accent-ink:#f2f4f6;
 /* 背景字与悬浮按钮共用一套尺寸：背景字顶边在页面顶部下方 10px
 （加安全区），行高为 1，字盒高即字号，水平中心线在顶边下方
 半个字高处。切换部件高 54px（选项 44px + 上下内边距 8px +
@@ -85,6 +86,7 @@ color-scheme:light dark;
 --glass-active:rgba(237,243,248,.88);--glass-hover:rgba(237,243,248,.12);
 --to-top-face:#101821;--to-top-face-hover:#26313d;
 --link:#8abde6;--link-hover:#b3d4f2;--link-head:#245a8a;--link-head-hover:#173f63;
+--accent:#8abde6;--accent-ink:#0c1218;
 }
 }
 *{box-sizing:border-box}
@@ -622,7 +624,7 @@ cursor:text;
 }
 /* 过滤排序按钮、访问与评价按钮与「测我的机场」按钮上的文字不可复制：
 禁选中、禁长按菜单，按钮点击不受影响。 */
-.chip,.chip *,.unlock-menu,.unlock-menu *,.visit-btn,.visit-btn *,.review-btn,.review-btn *,.test-airport-btn,.test-airport-btn *,.method-toggle,.method-toggle *{
+.chip,.chip *,.unlock-menu,.unlock-menu *,.visit-btn,.visit-btn *,.review-btn,.review-btn *,.report-btn,.report-btn *,.test-airport-btn,.test-airport-btn *,.method-toggle,.method-toggle *{
 user-select:none;-webkit-user-select:none;
 -webkit-touch-callout:none;
 }
@@ -691,6 +693,35 @@ a.review-btn:hover{color:var(--ink)}
 }
 .visit-btn.is-disabled{background:var(--surface2);color:var(--muted);opacity:.6;cursor:not-allowed;box-shadow:none}
 .review-btn.is-disabled{background:transparent;color:var(--muted);opacity:.45;cursor:not-allowed;box-shadow:none}
+/* 测试报告：展开详情顶部右侧一列两行，每行来源名在前、按钮在后
+（翻墙中心 测试报告 / 测机场 测试报告），落在入选理由与长处文字
+右侧的空白处；左侧文字相应收窄、与按钮列并排不被遮挡，手机宽度
+靠左侧文字换行吸收、不溢出。按钮底色用主题点缀色 --accent，
+与访问按钮的选中色 --glass-active 明显不同；没有对应报告时
+灰色禁用、无假链接，两行对齐保持版式一致。按钮在展开区内、
+不在摘要里，点击只开报告页、不触发展开收起。 */
+.detail-top{display:flex;align-items:flex-start;gap:18px}
+.detail-text{flex:1 1 auto;min-width:0}
+.report-links{flex:none;display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.report-row{display:flex;align-items:center;gap:8px}
+.report-src{flex:none;width:52px;font-size:13px;font-weight:650;color:var(--muted);white-space:nowrap}
+.report-btn{
+min-width:86px;min-height:38px;padding:0 12px;border:0;border-radius:999px;
+display:inline-flex;align-items:center;justify-content:center;gap:3px;
+font-size:13px;font-weight:720;line-height:1;text-decoration:none;white-space:nowrap;
+background:var(--accent);color:var(--accent-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+transition:opacity .18s ease,transform .18s ease;
+}
+.report-btn svg{width:13px;height:13px;flex:none}
+a.report-btn:active{transform:scale(.96)}
+@media (hover:hover){a.report-btn:hover{opacity:.92}}
+.report-btn.is-disabled{background:var(--surface2);color:var(--muted);opacity:.6;cursor:not-allowed;box-shadow:none}
+@media (max-width:760px){
+.detail-top{gap:12px}
+.report-src{width:50px;font-size:12px}
+.report-row{gap:7px}
+.report-btn{min-width:82px;padding:0 10px}
+}
 @media (max-width:760px){
 .visit-btn,.review-btn{right:12px}
 details.rowd>summary{padding:12px 90px 12px 14px}
@@ -748,6 +779,12 @@ color-scheme:light;
 --link-head:color-mix(in srgb,var(--t-link) 55%,var(--t-ink));
 --link-head-hover:var(--t-ink);
 }
+/* 测试报告按钮点缀色：取各主题的点缀色（绿/金/蓝/赤陶等），
+与访问按钮的墨色选中底明显不同；文字色保证压在点缀色上可读。 */
+html[data-theme]:not([data-theme="default"]){--accent:color-mix(in srgb,var(--t-green) 55%,var(--t-ink));--accent-ink:var(--t-bg)}
+html[data-theme="mono"]{--accent:var(--t-amber);--accent-ink:var(--t-ink)}
+html[data-theme="medieval"]{--accent:var(--t-soft);--accent-ink:var(--t-ink)}
+html[data-theme="terracotta"]{--accent:color-mix(in srgb,var(--t-red) 72%,var(--t-ink))}
 html[data-theme]:not([data-theme="default"]) .to-top{--progress-color:var(--t-ink)}
 html[data-theme]:not([data-theme="default"]) :focus-visible{outline-color:var(--link)}
 html[data-theme]:not([data-theme="default"]) .search:focus-within{box-shadow:0 0 0 2px var(--link)}
@@ -1898,6 +1935,37 @@ var id=REVIEW_LINKS[a.name];
 if(id)return '<a class="review-btn" href="https://pllm.of.to/issue/'+id+'/" target="_blank" rel="noopener noreferrer" aria-label="查看 '+esc(a.name)+'的最新评价" title="在机场评价站查看最新评价">评价'+arrow+'</a>';
 return '<button type="button" class="review-btn is-disabled" disabled aria-label="评价 '+esc(a.name)+'：暂无评价" title="暂无评价">评价'+arrow+'</button>';
 }
+/* 测试报告链接：展开详情顶部右侧两行，来源名在前、按钮在后，
+按钮文字都是「测试报告」，新窗口打开对应机场在该站的报告页。
+翻墙中心地址 https://cc.greatfire.org/zh/provider/<slug>，slug 多为
+原站显示名（中文名原样、MESL 作 mesl、Bitz+Net 作 bitznet、
+iKuuu 作 ikuuu、Just My Socks 作 justmysocks、SakuraCat 作
+sakuracat、SSONE 作 ssone），2026-12-22 从翻墙中心首页 provider
+链接逐家核对，now加速已掉出有排名、首页无链接，单独打开其
+provider 页核实存在（标题 now加速测速）。测机场地址
+https://cejichang.com/airports/<slug>，只有已收录 71 家有详情页，
+2026-12-22 从测机场已收录列表页逐家核对 slug 与名称
+（LiltPupu千速喵原站写作 LiltPupu 千速喵，slug liltpupu）；
+未认证 76 家在测机场没有详情页、单站机场另一来源同样没有
+对应报告，按钮灰色禁用、无假链接，两行版式保持一致。
+名称相近不套 slug。日报新收录时按同样方法核对后补进两表。 */
+var GF_REPORT_SLUGS={"linkcube":"linkcube","明心云":"明心云","七七":"七七","白月光":"白月光","365VPN":"365VPN","MESL":"mesl","Bitz+Net":"bitznet","SSONE":"ssone","TAG":"TAG","红海Pro兼容版":"红海Pro兼容版","E-IX":"E-IX","三毛机场":"三毛机场","ssrdog":"ssrdog","苏菲家宽":"苏菲家宽","iKuuu":"ikuuu","黑石":"黑石","nano":"nano","飞鸟":"飞鸟","吹雪云":"吹雪云","闪连":"闪连","TTCLOUD":"TTCLOUD","猫猫云":"猫猫云","良心云":"良心云","魔戒":"魔戒","赔钱机场":"赔钱机场","vpn07":"vpn07","Just My Socks":"justmysocks","灯塔加速器":"灯塔加速器","闪电":"闪电","QuickQ":"QuickQ","SakuraCat":"sakuracat","GreatFireVPN":"GreatFireVPN","星辰":"星辰","青云梯":"青云梯","银河云":"银河云","红杏云":"红杏云","小地球仪":"小地球仪","闪电VPN":"闪电VPN","超实惠加速":"超实惠加速","now加速":"now加速","星云":"星云","快连":"快连","tunnet":"tunnet","龙猫云":"龙猫云","黑马加速器":"黑马加速器","飞鸟云":"飞鸟云","Surfshark":"Surfshark","zodaccess":"zodaccess","sdkdns":"sdkdns","zoogvpn":"zoogvpn","一分机场":"一分机场","Ghelper":"Ghelper","FreeBrowser":"FreeBrowser","OpenRung":"OpenRung","肥猫云":"肥猫云"};
+var CE_REPORT_SLUGS={"MESL":"mesl","Bitz+Net":"bitz-net","SSONE":"ssone","E-IX":"e-ix","三毛机场":"sanmao","iKuuu":"ikuuu","吹雪云":"chuixueyun","良心云":"liangxinyun","魔戒":"mojie","Just My Socks":"justmysocks","SakuraCat":"sakuracat","飞鸟云":"feiniaoyun","白嫖机场":"baipiao","贝贝云":"beibeiyun","大机场 Big Airport":"big-airport","BigME.Pro":"bigme","BoostNet":"boostnet","冲上云霄":"chongshangyunxiao","慈善机场":"cishanjichang","渔云CloudFisher":"cloudfisher","CoCoDuck 小黄鸭":"cocoduck","CokeCloud":"cokecloud","丛雨云":"congyuyun","最萌の云 - CuteCloud":"cutecloud","CyberGuard":"cyberguard","大哥云":"dageyun","Danke Cloud":"danke-cloud","杜卡迪":"dukadi","FlyBit":"flybit","FSCloud":"fscloud","GLaDOS":"glados","GW树洞":"gwshudong","GW云洞":"gwyundong","海豚岛":"haitundao","Hneko云":"hneko","精灵学院 Riolu.443":"jinglingxueyuan","Kitty Network":"kitty-network","KTM Cloud":"ktm-cloud","鹿语云":"luyuyun","Mitce":"mitce","魔法喵":"mofamiao","喵喵机场 Nachoneko":"nachoneko","nanoPort":"nanoport","念云":"nianyun","跑路云 Paoluz":"paoluz","PassGFW":"passgfw","爬兔兔":"patutu","顺畅网络":"shunchang","SkyLinX":"skylinx","守候网络 SNTP":"sntp","SRCloud 星轨加速计划":"srcloud","速网云":"suwangyun","Taffy Cloud 永雏塔菲":"taffycloud","TaiShan Net":"taishan-net","糖果云 Candytally":"tangguoyun","维云云":"weiyunyun","WgetCloud":"wgetcloud","XFLTD":"xfltd","小鲤鱼":"xiaoliyu","夜煞云":"yeshayun","一分机场":"yfjc","一元机场":"yiyuan","一元中转":"yiyuanzhongzhuan","YkkCloud":"ykkcloud","雨燕云":"yuyanyun","折花令":"zhehualing","三分机场":"sanfen","CatNet":"catnet","果粒橙":"guolicheng","LiltPupu千速喵":"liltpupu","水牛云":"shuiniuyun"};
+function reportBtnHtml(a,src,url){
+var arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
+var btn=url
+?'<a class="report-btn" href="'+url+'" target="_blank" rel="noopener noreferrer" aria-label="查看 '+esc(a.name)+'在'+src+'的测试报告" title="在'+src+'查看测试报告">测试报告'+arrow+'</a>'
+:'<button type="button" class="report-btn is-disabled" disabled aria-label="'+src+'测试报告：'+esc(a.name)+'暂无" title="'+src+'暂无此机场的测试报告">测试报告'+arrow+'</button>';
+return '<div class="report-row"><span class="report-src">'+src+'</span>'+btn+'</div>';
+}
+function reportLinksHtml(a){
+var gfSlug=a.gf?GF_REPORT_SLUGS[a.name]:null;
+var ceSlug=a.ce?CE_REPORT_SLUGS[a.name]:null;
+return '<div class="report-links" aria-label="测试报告">'
++reportBtnHtml(a,"翻墙中心",gfSlug?"https://cc.greatfire.org/zh/provider/"+encodeURIComponent(gfSlug):null)
++reportBtnHtml(a,"测机场",ceSlug?"https://cejichang.com/airports/"+ceSlug:null)
++'</div>';
+}
 function rowHtml(a, opts){
 var comp=opts.comp||composite(opts.metrics);
 var st=STATUS[statusOf(a)];
@@ -1913,10 +1981,11 @@ return '<div class="card-wrap filterable" data-name="'+esc(a.name.toLowerCase())
 +'<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><polyline points="'+(opts.open?"4.5,8.5 12,15.5 19.5,8.5":"4.5,15.5 12,8.5 19.5,15.5")+'"/></svg></span>'
 +reviewBtnHtml(a)
 +'</summary>'
-+'<div class="body">'
++'<div class="body"><div class="detail-top"><div class="detail-text">'
 +(opts.reason?'<p class="reason">'+opts.reason+'</p>':a.note?'<p class="reason"><strong>类型：</strong>'+esc(a.note)+'。</p>':"")
 +(opts.mode==="ce"?'<p class="reason num"><strong>完整度：</strong>已测 '+comp.basis+'/8 项，完整度分 '+fmt(comp.completeness)+'，占综合分 5%（十项合计 100 内）；缺项按 50 分计，样本 n='+comp.sampleN+' 向 60 收缩。</p>':"")
 +'<p class="oneline">'+nbspUnits(opts.verdict)+'</p>'
++'</div>'+reportLinksHtml(a)+'</div>'
 +metricsHtml(opts.metrics,opts.mode,a)
 +'</div></details>'
 +visitBtnHtml(a)
@@ -2690,7 +2759,7 @@ if(event.touches.length!==1)return;
 var touch=event.touches[0];
 if(touch.clientX<24||touch.clientX>window.innerWidth-24)return;
 var el=event.target;
-if(el&&typeof el.closest==="function"&&el.closest("input,textarea,select,[contenteditable='true'],.visit-btn,.review-btn,.test-airport-btn,.toolbar"))return;
+if(el&&typeof el.closest==="function"&&el.closest("input,textarea,select,[contenteditable='true'],.visit-btn,.review-btn,.report-btn,.test-airport-btn,.toolbar"))return;
 startX=touch.clientX;startY=touch.clientY;startTime=Date.now();tracking=true;
 },{passive:true});
 /* 横向意图一明确就接管手势：阻止浏览器把横向拖动当成历史
@@ -2740,7 +2809,7 @@ var el=event.target;
 return !!(el&&typeof el.closest==="function"&&el.closest(selector));
 }
 var NAME=".card-wrap .rname,.card .airport-name";
-var NO_COPY_BTN=".chip,.unlock-menu,.visit-btn,.review-btn,.test-airport-btn,.method-toggle";
+var NO_COPY_BTN=".chip,.unlock-menu,.visit-btn,.review-btn,.report-btn,.test-airport-btn,.method-toggle";
 ["contextmenu","selectstart","dragstart"].forEach(function(type){
 document.addEventListener(type,function(event){
 if(closest(event,NAME))return;
@@ -2771,7 +2840,7 @@ event.stopPropagation();
 评价页、不展开收起卡片。捕获阶段拦下冒泡到摘要的那一下，
 不 preventDefault，链接照常在新窗口打开。 */
 document.addEventListener("click",function(event){
-if(closest(event,".review-btn"))event.stopPropagation();
+if(closest(event,".review-btn,.report-btn"))event.stopPropagation();
 },true);
 })();
 
