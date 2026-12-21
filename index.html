@@ -216,7 +216,7 @@ nav.toc.has-thumb a.active:hover{background:transparent;opacity:1}
 @media (max-width:360px){nav.toc a{padding:0 8px;font-size:12px}}
 
 /* 首屏结论 */
-header.top{padding:8px 2px 14px}
+header.top{padding:8px 0 14px}
 header.top .date{font-size:13px;color:var(--muted);font-weight:650;margin:0}
 .verdicts{
 display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:34px;
@@ -225,7 +225,7 @@ display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:34px;
 .verdict .label{font-size:13px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:8px}
 .dot{width:8px;height:8px;border-radius:50%;flex:none}
 .verdict .name{font-size:25px;font-weight:760;margin-top:7px;line-height:1.25;overflow-wrap:anywhere}
-.verdict .why{font-size:13px;color:var(--muted);margin-top:5px}
+.verdict .why{font-size:13px;color:var(--muted);margin-top:5px;text-align:justify;text-justify:inter-character;text-align-last:left;text-wrap:wrap}
 
 /* 搜索与筛选：每个板块一份过滤部件，放在该板块机场卡片正上方；
 三个搜索框都是全局搜索，共用同一搜索词，排序状态各板块各自保留（见脚本）。 */
@@ -239,7 +239,7 @@ box-shadow:var(--shadow);
 .search svg{width:18px;height:18px;flex:none;color:var(--muted)}
 .search input{
 flex:1;min-width:0;min-height:44px;border:0;background:transparent;color:var(--ink);
-font-size:16px;padding:10px 0;outline:none;
+font-size:16px;line-height:1.5;padding:10px 0;outline:none;
 }
 .search input::placeholder{color:var(--placeholder);opacity:1}
 /* 只用自带的清除 X，不用浏览器在 type=search 上叠加的原生清除按钮，免得出现两个 X */
@@ -302,7 +302,7 @@ transform-origin:top left;
 @keyframes unlock-pop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
 .unlock-option{
 display:flex;align-items:center;gap:10px;width:100%;
-min-height:48px;padding:7px 10px;border:0;border-radius:12px;
+min-height:48px;padding:7px 8px;border:0;border-radius:12px;
 background:transparent;color:var(--ink);text-align:left;
 font-size:15px;font-weight:650;white-space:nowrap;
 transition:background .15s ease;
@@ -345,7 +345,11 @@ body a.ext-link:hover{color:var(--link-hover);text-decoration-color:currentColor
 body .panel-head a.ext-link:hover{color:var(--link-head-hover)}
 }
 body a.ext-link:active{opacity:.75}
-.panel-head .lede{color:var(--head-muted);font-size:14px;margin:8px 0 0;max-width:72ch}
+/* 简介正文填满信息卡内宽、左右两端对齐：不设 max-width 截断
+（原 72ch 在桌面只占半宽、右侧大片空白），text-align:justify
+加 inter-character 让中文逐字均布，每行左右边缘都贴齐卡片
+左右内边距，末行左对齐不拉伸。标题行与测我的机场按钮不动。 */
+.panel-head .lede{color:var(--head-muted);font-size:14px;margin:8px 0 0;text-align:justify;text-justify:inter-character;text-align-last:left;text-wrap:wrap}
 /* 测机场与翻墙中心信息卡：标题单独一行，来源文字换到下一行，
 右上角「测我的机场」按钮与标题同行排布（flex 两端对齐），
 按钮不挤压标题，窄屏下也不重叠。按钮样式与机场卡片的
@@ -365,7 +369,7 @@ transition:opacity .18s ease,transform .18s ease;
 a.test-airport-btn:active{transform:scale(.96)}
 @media (hover:hover){a.test-airport-btn:hover{opacity:.92}}
 @media (max-width:760px){.panel-head{padding:18px;margin-bottom:16px;border-radius:18px}}
-.subhead{font-size:14px;font-weight:740;margin:0 2px 12px;color:var(--muted)}
+.subhead{font-size:14px;font-weight:740;margin:0 0 12px;color:var(--muted)}
 .empty{
 background:var(--surface);border:0;border-radius:16px;
 padding:24px;text-align:center;color:var(--muted);font-size:14px;
@@ -384,7 +388,7 @@ background:var(--ink);color:var(--bg);font-weight:700;transition:opacity .18s ea
 .global-results{margin:0 0 8px}
 .global-group{margin:0 0 36px}
 .global-group:focus{outline:none}
-.global-group-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 2px 12px}
+.global-group-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 .global-group-head h3{font-size:19px;line-height:1.3;margin:0}
 .global-group-head .gcount{font-size:13px;color:var(--muted);font-weight:650}
 .global-empty{padding:18px 24px}
@@ -416,14 +420,14 @@ border-radius:8px;padding:4px 8px;margin-top:2px;flex:none;
 .tag.amber{background:var(--amber-soft);color:var(--amber)}
 .tag.red{background:var(--red-soft);color:var(--red)}
 .tag.grey{background:var(--surface2);color:var(--muted)}
-.oneline{margin:14px 0 0;font-size:15px;max-width:76ch}
+.oneline{margin:14px 0 0;font-size:15px;text-align:justify;text-justify:inter-character;text-align-last:left;text-wrap:wrap}
 .oneline strong{font-weight:740}
 dl.metrics{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-flow:dense;gap:18px 20px;margin:20px 0 0}
 dl.metrics>div{padding-top:2px;min-width:0}
 dl.metrics>div.wide{grid-column:span 2}
 dl.metrics dt{font-size:12px;color:var(--muted);font-weight:680}
-dl.metrics dd{margin:3px 0 0;font-weight:700;overflow-wrap:anywhere}
-dl.metrics dd .sub{display:block;font-size:12px;font-weight:550;color:var(--muted);margin-top:2px}
+dl.metrics dd{margin:3px 0 0;font-weight:700;overflow-wrap:anywhere;text-align:justify;text-justify:inter-character;text-align-last:left}
+dl.metrics dd .sub{display:block;font-size:12px;font-weight:550;color:var(--muted);margin-top:2px;text-align:justify;text-justify:inter-character;text-align-last:left}
 .na{color:var(--muted);font-weight:550}
 .bar{height:3px;border-radius:99px;background:var(--surface2);margin-top:9px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;background:var(--green)}
@@ -439,19 +443,20 @@ dl.metrics dd .sub{display:block;font-size:12px;font-weight:550;color:var(--mute
 .row .rscore small{font-size:12px;color:var(--muted);font-weight:650}
 
 /* 稳定之选 */
-.accumulating{background:var(--amber-soft);border-radius:16px;padding:16px 18px;font-size:14px;margin-bottom:20px}
+.accumulating{background:var(--amber-soft);border-radius:16px;padding:16px 18px;font-size:14px;margin-bottom:20px;text-align:justify;text-justify:inter-character;text-align-last:left}
 .accumulating strong{color:var(--amber)}
 
-.method{border-top:1px solid var(--line);padding:24px 2px 0;font-size:14px;color:var(--muted)}
+.method{border-top:1px solid var(--line);padding:24px 0 0;font-size:14px;color:var(--muted)}
 .method h2{font-size:20px;color:var(--ink);margin:0 0 20px}
 .method strong{color:var(--ink)}
 .method-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px}
 .method-group{min-width:0}
 .method-group h3{font-size:15px;line-height:1.4;color:var(--ink);margin:0 0 8px;font-weight:740}
-.method-group p{margin:0 0 8px}
+.method-group p{margin:0 0 8px;text-align:justify;text-justify:inter-character;text-align-last:left;text-wrap:wrap}
 .method-group p:last-child{margin-bottom:0}
 .method-group ul{margin:0;padding-left:18px}
-.method-group li{margin:4px 0}
+.method-group li{margin:4px 0;text-align:justify;text-justify:inter-character;text-align-last:left}
+.method-group .weights li{text-align:left}
 .method-group li::marker{color:var(--muted)}
 .method-group a{color:var(--muted);text-underline-offset:3px}
 @media (hover:hover){.method-group a:hover{color:var(--ink)}}
@@ -497,7 +502,7 @@ transition:opacity .18s ease,transform .18s ease;
 html.method-collapsible .method-clip{height:auto!important;overflow:visible}
 .method-blur-peek,.method-toggle{display:none!important}
 }
-footer{color:var(--muted);font-size:13px;padding:24px 2px 0}
+footer{color:var(--muted);font-size:13px;padding:24px 0 0}
 footer a{color:var(--muted);text-underline-offset:3px}
 @media (hover:hover){footer a:hover{color:var(--ink)}}
 
@@ -645,7 +650,11 @@ details.rowd .rscore{margin-left:auto;font-weight:800;font-size:18px;white-space
 details.rowd .rscore small{font-size:12px;color:var(--muted);font-weight:650}
 /* 评价按钮锚在摘要区右下角（见下方 .review-btn），不在展开区内，
 展开区底部只留常规内边距，详情在按钮下方展开、不压按钮。 */
-details.rowd .body{padding:2px 18px 18px;border-top:1px solid var(--line)}
+/* 展开区左右内边距与摘要、按钮同一条竖线：左边距等于摘要
+左边距（桌面 18 / 手机 14），展开文字与摘要名称左边缘对齐；
+右边距等于访问/评价按钮距卡片右缘（桌面 14 / 手机 12），
+测试报告按钮与指标右列右边缘和访问按钮右边缘对齐。 */
+details.rowd .body{padding:2px 14px 18px 18px;border-top:1px solid var(--line)}
 /* 展开图标：粗线条、圆角端点的折线箭头（SVG 两段线），
 默认收起是向上的 ^、展开后翻折成向下的 V。翻折动画由 JS 逐帧改折线
 顶点与两端位置（见脚本末尾 chevron 段），不整图旋转。
@@ -658,7 +667,7 @@ details.rowd .chev{display:inline-flex;align-items:center;justify-content:center
 相同，两种状态用同一个偏移都对齐。尺寸与翻折动画不变。 */
 details.rowd .chev svg{display:block;width:20px;height:20px;transform:translateY(2px)}
 details.rowd .chev polyline{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-details.rowd .reason{font-size:14px;margin:12px 0 0}
+details.rowd .reason{font-size:14px;margin:12px 0 0;text-align:justify;text-justify:inter-character;text-align-last:left;text-wrap:wrap}
 details.rowd .reason strong{font-weight:740}
 /* 访问按钮：固定在每张卡片右上角，与展开区同级，不触发点行展开。
 可点击时背景与文字色与顶部选项按钮选中态完全一致（同用
@@ -712,7 +721,7 @@ a.review-btn:hover{color:var(--ink)}
 .report-row{display:flex;align-items:center;gap:8px}
 .report-src{flex:none;width:52px;font-size:13px;font-weight:650;color:var(--muted);white-space:nowrap}
 .report-btn{
-min-width:86px;min-height:38px;padding:0 12px;border:0;border-radius:999px;
+min-width:86px;min-height:38px;padding:0 13px;border:0;border-radius:999px;
 display:inline-flex;align-items:center;justify-content:center;gap:3px;
 font-size:13px;font-weight:720;line-height:1;text-decoration:none;white-space:nowrap;
 background:var(--accent);color:var(--accent-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
@@ -726,10 +735,11 @@ a.report-btn:active{transform:scale(.96)}
 .report-links{margin-left:12px}
 .report-src{width:50px;font-size:12px}
 .report-row{gap:7px}
-.report-btn{min-width:82px;padding:0 10px}
+.report-btn{min-width:82px}
 }
 @media (max-width:760px){
 .visit-btn,.review-btn{right:12px}
+details.rowd .body{padding:2px 12px 18px 14px}
 details.rowd>summary{padding:12px 90px 12px 14px}
 details.rowd .keyline{flex-basis:100%}
 details.rowd .rscore{margin-left:0}
@@ -802,12 +812,15 @@ html[data-theme]:not([data-theme="default"]) .search:focus-within{box-shadow:0 0
 2 列乘 3 行。按钮与面板颜色全走界面变量，随当前主题走。 */
 .theme-switch{
 position:fixed;z-index:40;
-left:calc(16px + env(safe-area-inset-left,0px));
+left:calc(20px + env(safe-area-inset-left,0px));
 bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
 opacity:0;pointer-events:none;transform:translateY(8px);
 transition:opacity .25s ease,transform .25s ease;
 }
 .theme-switch.is-visible{opacity:1;pointer-events:auto;transform:translateY(0)}
+/* 左右悬浮按钮距屏边对称：桌面同为 20px、手机同为 16px，
+与回到顶部的 right 取值一致。 */
+@media (max-width:760px){.theme-switch{left:calc(16px + env(safe-area-inset-left,0px))}}
 .theme-btn{
 width:48px;height:48px;border-radius:50%;padding:0;
 display:flex;align-items:center;justify-content:center;
