@@ -704,7 +704,11 @@ a.review-btn:hover{color:var(--ink)}
 .detail-top::after{content:"";display:block;clear:both}
 .detail-text{min-width:0}
 .detail-text .oneline{max-width:none}
-.report-links{float:right;display:flex;flex-direction:column;gap:8px;margin:12px 0 10px 16px}
+/* 上边距 6px 而非与文字相同的 12px：左侧文字第一行行盒顶部虽与
+按钮同高，但字形顶部在行盒内下沉约 6px，按钮少留 6px 后按钮顶部
+与文字第一行字形顶部齐平，两边到上方横线的距离一致（手机宽度
+展开卡片实测：横线到字形顶与到按钮顶同为约 20px）。 */
+.report-links{float:right;display:flex;flex-direction:column;gap:8px;margin:6px 0 10px 16px}
 .report-row{display:flex;align-items:center;gap:8px}
 .report-src{flex:none;width:52px;font-size:13px;font-weight:650;color:var(--muted);white-space:nowrap}
 .report-btn{
