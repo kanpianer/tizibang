@@ -226,6 +226,33 @@ display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:34px;
 .dot{width:8px;height:8px;border-radius:50%;flex:none}
 .verdict .name{font-size:25px;font-weight:760;margin-top:7px;line-height:1.25;overflow-wrap:anywhere}
 .verdict .why{font-size:13px;color:var(--muted);margin-top:5px;text-align:justify;text-justify:inter-character;text-align-last:left;text-wrap:wrap}
+/* 今日更新 / 今日异常说明折叠：默认只显示四行，前三行清晰、
+第四行起模糊淡出截断，其余折叠隐藏。没有展开按钮，点击
+没被折叠隐藏的说明文字本身展开，再点一次收回（脚本处理，
+含键盘与选中文字不误触）。行高 1.6，四行即 6.4em，模糊层
+正好盖住第四行一整行、向卡片底色 --surface 淡出，做法与
+计算口径的模糊预览行一致。CSS 先截断免得首屏闪完整内容；
+说明本身不足四行时脚本加 .is-short 去掉截断与模糊、不再
+可点；无 JS 时 head 里的 noscript 样式恢复完整显示。
+任一卡展开时两卡不再等高拉伸，另一卡保持自身高度。 */
+.verdicts.has-expanded{align-items:start}
+.verdict .why{position:relative;max-height:6.4em;overflow:hidden;cursor:pointer}
+.verdict .why::after{
+content:"";position:absolute;left:0;right:0;bottom:0;height:1.6em;pointer-events:none;
+background:linear-gradient(to bottom,transparent 0,color-mix(in srgb,var(--surface) 55%,transparent) 62%,var(--surface) 100%);
+backdrop-filter:blur(1.6px);
+-webkit-backdrop-filter:blur(1.6px);
+-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 55%);
+mask-image:linear-gradient(to bottom,transparent 0,#000 55%);
+}
+.verdict .why.is-expanded,.verdict .why.is-short{max-height:none;overflow:visible}
+.verdict .why.is-expanded::after,.verdict .why.is-short::after{display:none}
+.verdict .why.is-short{cursor:auto}
+.verdict .why:focus-visible{outline-offset:4px}
+@media print{
+.verdict .why{max-height:none;overflow:visible}
+.verdict .why::after{display:none}
+}
 
 /* 搜索与筛选：每个板块一份过滤部件，放在该板块机场卡片正上方；
 三个搜索框都是全局搜索，共用同一搜索词，排序状态各板块各自保留（见脚本）。 */
@@ -920,6 +947,7 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 .intro-card{animation:none}
 }
 </style>
+<noscript><style>.verdict .why{max-height:none;overflow:visible;cursor:auto}.verdict .why::after{display:none}</style></noscript>
 </head>
 <body>
 
@@ -3153,6 +3181,85 @@ window.clearTimeout(hideTimer);
 wrap.addEventListener("focusout",function(event){
 if(!wrap.contains(event.relatedTarget))scheduleHide();
 });
+})();
+</script>
+<script>
+/* 今日更新 / 今日异常说明折叠：CSS 默认截断为四行、第四行
+模糊淡出（见 .verdict .why 样式），这里只管展开收起与
+不足四行时解除截断。展开方式是点击没被折叠隐藏的说明
+文字本身，没有按钮；展开后再点文字收回。选中文字或点
+说明里的链接不触发展开收起。窗口尺寸或字体变化时重算
+是否超过四行，已展开保持展开；变到不足四行则解除截断。 */
+(function(){
+"use strict";
+var wrap=document.querySelector(".verdicts");
+var whys=Array.prototype.slice.call(document.querySelectorAll(".verdict .why"));
+if(!wrap||!whys.length)return;
+function syncWrap(){
+wrap.classList.toggle("has-expanded",whys.some(function(why){
+return why.classList.contains("is-expanded");
+}));
+}
+whys.forEach(function(why){
+var card=why.closest(".verdict");
+var labelEl=card?card.querySelector(".label"):null;
+var label=labelEl?labelEl.textContent.trim():"说明";
+var collapsible=false;
+function refresh(){
+var lh=parseFloat(window.getComputedStyle(why).lineHeight);
+if(isNaN(lh)||lh<=0)lh=20.8;
+collapsible=why.scrollHeight>lh*4+2;
+if(!collapsible){
+why.classList.add("is-short");
+why.classList.remove("is-expanded");
+why.removeAttribute("tabindex");
+why.removeAttribute("role");
+why.removeAttribute("aria-expanded");
+why.removeAttribute("title");
+}else{
+why.classList.remove("is-short");
+why.setAttribute("tabindex","0");
+why.setAttribute("role","button");
+var expanded=why.classList.contains("is-expanded");
+why.setAttribute("aria-expanded",expanded?"true":"false");
+why.setAttribute("title",(expanded?"点击收起":"点击展开")+label+"说明");
+}
+syncWrap();
+}
+function toggle(){
+if(!collapsible)return;
+why.classList.toggle("is-expanded");
+refresh();
+}
+why.addEventListener("click",function(event){
+if(event.target.closest("a"))return;
+var selection=window.getSelection?window.getSelection():null;
+if(selection&&selection.toString().trim())return;
+toggle();
+});
+why.addEventListener("keydown",function(event){
+if(event.key==="Enter"||event.key===" "){
+event.preventDefault();
+toggle();
+}
+});
+why._verdictRefresh=refresh;
+refresh();
+});
+var recalcTick=false;
+function scheduleRecalc(){
+if(recalcTick)return;
+recalcTick=true;
+window.requestAnimationFrame(function(){
+recalcTick=false;
+whys.forEach(function(why){why._verdictRefresh();});
+});
+}
+window.addEventListener("resize",scheduleRecalc);
+window.addEventListener("load",scheduleRecalc);
+if(document.fonts&&document.fonts.ready&&document.fonts.ready.then){
+document.fonts.ready.then(scheduleRecalc);
+}
 })();
 </script>
 <script>
