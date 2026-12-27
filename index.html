@@ -230,13 +230,21 @@ display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:34px;
 第四行起模糊淡出截断，其余折叠隐藏。没有展开按钮，点击
 没被折叠隐藏的说明文字本身展开，再点一次收回（脚本处理，
 含键盘与选中文字不误触）。行高 1.6，四行即 6.4em，模糊层
-正好盖住第四行一整行、向卡片底色 --surface 淡出，做法与
-计算口径的模糊预览行一致。CSS 先截断免得首屏闪完整内容；
-说明本身不足四行时脚本加 .is-short 去掉截断与模糊、不再
-可点；无 JS 时 head 里的 noscript 样式恢复完整显示。
-任一卡展开时两卡不再等高拉伸，另一卡保持自身高度。 */
+正好盖住最后一行、向卡片底色 --surface 淡出，做法与
+计算口径的模糊预览行一致。CSS 先截断免得首屏闪完整内容。
+两卡并排时截断底边齐平：以「标题区加四行说明」整体更高
+的那张卡的截断位置为准，另一张卡的说明自动多露几行填满
+到同一位置，不留大块空白（脚本量标题区高度后给每张卡设
+各自的折叠高度）；上下单列时两卡各自四行。说明全文在
+折叠高度内已完整显示时脚本加 .is-short 去掉截断与模糊、
+不再可点；无 JS 时 head 里的 noscript 样式恢复完整显示。
+任一卡展开时两卡不再等高拉伸，另一卡保持折叠时的高度。
+鼠标悬停说明文字时背景不改变，只显示可点击的光标。 */
 .verdicts.has-expanded{align-items:start}
-.verdict .why{position:relative;max-height:6.4em;overflow:hidden;cursor:pointer}
+.verdict .why{position:relative;max-height:6.4em;overflow:hidden;cursor:pointer;background:transparent;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){
+.verdict .why:hover{background:transparent}
+}
 .verdict .why::after{
 content:"";position:absolute;left:0;right:0;bottom:0;height:1.6em;pointer-events:none;
 background:linear-gradient(to bottom,transparent 0,color-mix(in srgb,var(--surface) 55%,transparent) 62%,var(--surface) 100%);
@@ -250,7 +258,7 @@ mask-image:linear-gradient(to bottom,transparent 0,#000 55%);
 .verdict .why.is-short{cursor:auto}
 .verdict .why:focus-visible{outline-offset:4px}
 @media print{
-.verdict .why{max-height:none;overflow:visible}
+.verdict .why{max-height:none!important;overflow:visible}
 .verdict .why::after{display:none}
 }
 
@@ -3184,52 +3192,89 @@ if(!wrap.contains(event.relatedTarget))scheduleHide();
 })();
 </script>
 <script>
-/* 今日更新 / 今日异常说明折叠：CSS 默认截断为四行、第四行
-模糊淡出（见 .verdict .why 样式），这里只管展开收起与
-不足四行时解除截断。展开方式是点击没被折叠隐藏的说明
-文字本身，没有按钮；展开后再点文字收回。选中文字或点
-说明里的链接不触发展开收起。窗口尺寸或字体变化时重算
-是否超过四行，已展开保持展开；变到不足四行则解除截断。 */
+/* 今日更新 / 今日异常说明折叠：CSS 默认截断为四行、末行
+模糊淡出（见 .verdict .why 样式），这里管展开收起、解除
+截断与两卡截断位置对齐。展开方式是点击没被折叠隐藏的
+说明文字本身，没有按钮；展开后再点文字收回。选中文字
+或点说明里的链接不触发展开收起。
+两卡并排时，以「卡顶到说明顶的标题区高度 + 四行说明」
+整体更高的那张卡的截断底边为准：另一张卡标题较短时，
+它的说明折叠高度相应加长、多露几行填满，截断底边与
+高卡齐平，不在卡内留大块空白。上下单列时两卡各自四行。
+说明全文在折叠高度内已完整显示（含填满后刚好露完的）
+解除截断与模糊、不再可点。窗口尺寸或字体变化时按当前
+宽度重算，已展开保持展开，另一卡保持对齐后的折叠高度。 */
 (function(){
 "use strict";
 var wrap=document.querySelector(".verdicts");
 var whys=Array.prototype.slice.call(document.querySelectorAll(".verdict .why"));
 if(!wrap||!whys.length)return;
+var items=whys.map(function(why){
+var card=why.closest(".verdict");
+var labelEl=card?card.querySelector(".label"):null;
+return{
+why:why,
+card:card,
+label:labelEl?labelEl.textContent.trim():"说明",
+collapsible:false
+};
+});
 function syncWrap(){
 wrap.classList.toggle("has-expanded",whys.some(function(why){
 return why.classList.contains("is-expanded");
 }));
 }
-whys.forEach(function(why){
-var card=why.closest(".verdict");
-var labelEl=card?card.querySelector(".label"):null;
-var label=labelEl?labelEl.textContent.trim():"说明";
-var collapsible=false;
-function refresh(){
-var lh=parseFloat(window.getComputedStyle(why).lineHeight);
+function refreshAll(){
+/* 先量齐再改：标题区高度取说明顶与卡顶之差，不受说明
+自身折叠高度影响；全文高度取 scrollHeight，折叠或展开
+状态下都是全文高。 */
+var measured=items.map(function(item){
+var lh=parseFloat(window.getComputedStyle(item.why).lineHeight);
 if(isNaN(lh)||lh<=0)lh=20.8;
-collapsible=why.scrollHeight>lh*4+2;
-if(!collapsible){
+var head=item.card?
+item.why.getBoundingClientRect().top-item.card.getBoundingClientRect().top:0;
+return{lh:lh,head:head,full:item.why.scrollHeight};
+});
+var sideBySide=items.length>1&&items[0].card&&items[1].card&&
+Math.abs(items[0].card.getBoundingClientRect().top-
+items[1].card.getBoundingClientRect().top)<2;
+var target=0;
+if(sideBySide){
+measured.forEach(function(m){
+target=Math.max(target,m.head+Math.min(m.full,m.lh*4));
+});
+}
+items.forEach(function(item,i){
+var why=item.why;
+var m=measured[i];
+var collapsedH=sideBySide?target-m.head:m.lh*4;
+item.collapsible=m.full>collapsedH+2;
+if(!item.collapsible){
 why.classList.add("is-short");
 why.classList.remove("is-expanded");
+why.style.maxHeight="";
 why.removeAttribute("tabindex");
 why.removeAttribute("role");
 why.removeAttribute("aria-expanded");
 why.removeAttribute("title");
 }else{
 why.classList.remove("is-short");
+var expanded=why.classList.contains("is-expanded");
+why.style.maxHeight=expanded?"":collapsedH+"px";
 why.setAttribute("tabindex","0");
 why.setAttribute("role","button");
-var expanded=why.classList.contains("is-expanded");
 why.setAttribute("aria-expanded",expanded?"true":"false");
-why.setAttribute("title",(expanded?"点击收起":"点击展开")+label+"说明");
+why.setAttribute("title",(expanded?"点击收起":"点击展开")+item.label+"说明");
 }
+});
 syncWrap();
 }
+items.forEach(function(item){
+var why=item.why;
 function toggle(){
-if(!collapsible)return;
+if(!item.collapsible)return;
 why.classList.toggle("is-expanded");
-refresh();
+refreshAll();
 }
 why.addEventListener("click",function(event){
 if(event.target.closest("a"))return;
@@ -3243,16 +3288,15 @@ event.preventDefault();
 toggle();
 }
 });
-why._verdictRefresh=refresh;
-refresh();
 });
+refreshAll();
 var recalcTick=false;
 function scheduleRecalc(){
 if(recalcTick)return;
 recalcTick=true;
 window.requestAnimationFrame(function(){
 recalcTick=false;
-whys.forEach(function(why){why._verdictRefresh();});
+refreshAll();
 });
 }
 window.addEventListener("resize",scheduleRecalc);
