@@ -230,8 +230,9 @@ display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:34px;
 第四行起模糊淡出截断，其余折叠隐藏。没有展开按钮，点击
 没被折叠隐藏的说明文字本身展开，再点一次收回（脚本处理，
 含键盘与选中文字不误触）。行高 1.6，四行即 6.4em，模糊层
-正好盖住最后一行、向卡片底色 --surface 淡出，做法与
-计算口径的模糊预览行一致。CSS 先截断免得首屏闪完整内容。
+正好盖住最后一行、向卡片底色 --surface 淡出，与计算口径
+同一套做法（计算口径向页面底色 --bg 淡出）。CSS 先截断
+免得首屏闪完整内容。
 两卡并排时截断底边齐平：以「标题区加四行说明」整体更高
 的那张卡的截断位置为准，另一张卡的说明自动多露几行填满
 到同一位置，不留大块空白（脚本量标题区高度后给每张卡设
@@ -498,44 +499,40 @@ dl.metrics dd .sub{display:block;font-size:12px;font-weight:550;color:var(--mute
 .weights{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
 .weights li{margin:0;background:var(--surface2);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
 @media (max-width:760px){.method-grid{grid-template-columns:1fr;gap:22px}}
-/* 计算口径截断展开：整体截断，不是分段落截断——整个计算
-口径可见区域只显示五行文字后截断（首组标题一行 + 正文四行），
-移动端与桌面端同一口径，正文第四行是静态轻微模糊加淡出的
-预览行，能看清字形轮廓、不半截字硬切。默认（无 JS）六组
-全部完整显示、不生成按钮；JS 就绪后量好整体截断高度并给
-html 加 .method-collapsible。滚动不触发展开，只点截断处
-唯一的展开按钮：点击后六组直接完整清晰显示，一次到位，
-不做模糊、透明度或高度的渐变动画；按钮变收起，点击直接
-回到整体五行预览，同样无渐变。六组顺序不变。 */
-.method-clip{position:relative}
-html.method-collapsible .method-clip.is-collapsed{overflow:hidden}
-.method-blur-peek{
-position:absolute;left:0;right:0;bottom:0;height:28px;pointer-events:none;
+/* 计算口径截断展开：与上方今日更新 / 今日异常同一套截段
+效果。整体截断，不是分段落截断——整个计算口径可见区域
+只显示首组标题一行 + 正文四行，正文与上方说明同为四行：
+前三行清晰、第四行起模糊淡出截断，其余折叠隐藏，移动端
+与桌面端同一口径。行高 1.6，正文四行即 6.4em，模糊层
+正好盖住最后一行、向页面底色 --bg 淡出（上方两卡向卡片
+底色 --surface 淡出，做法相同）。没有展开按钮，点击没被
+折叠隐藏的文字本身展开六组全文，再点一次收回（脚本处理，
+含键盘与选中文字、点链接不误触）；鼠标悬停文字时背景
+不改变，只显示可点击的光标。CSS 先截断免得首屏闪完整
+内容（标题行 21px + 下边距 8px + 正文 6.4em），脚本再
+量准整体截断高度；全文在截断高度内已完整显示时脚本加
+.is-short 去掉截断与模糊、不再可点；无 JS 时 head 里的
+noscript 样式恢复完整显示。展开收起一次到位，不做模糊、
+透明度或高度的渐变动画。六组顺序不变。 */
+.method-clip{position:relative;max-height:calc(21px + 8px + 6.4em);overflow:hidden;cursor:pointer;background:transparent;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){
+.method-clip:hover{background:transparent}
+}
+.method-clip::after{
+content:"";position:absolute;left:0;right:0;bottom:0;height:1.6em;pointer-events:none;
 background:linear-gradient(to bottom,transparent 0,color-mix(in srgb,var(--bg) 55%,transparent) 62%,var(--bg) 100%);
 backdrop-filter:blur(1.6px);
 -webkit-backdrop-filter:blur(1.6px);
 -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 55%);
 mask-image:linear-gradient(to bottom,transparent 0,#000 55%);
 }
-.method-clip:not(.is-collapsed) .method-blur-peek{display:none}
-/* 展开/收起按钮：只有一个，放在整体截断处正下方并水平居中
-（fit-content 宽度 + 左右 auto 外边距，展开与收起同为一颗按钮、同样居中），
-与站内药丸按钮同一套圆角、内边距与底色（999px / 0 18px / --glass-active 配 --bg）。 */
-.method-toggle{
-display:flex;width:fit-content;max-width:100%;min-height:44px;margin:12px auto 0;padding:0 18px;border:0;border-radius:999px;
-align-items:center;justify-content:center;gap:6px;
-font-size:15px;font-weight:720;line-height:1;
-background:var(--glass-active);color:var(--bg);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
-transition:opacity .18s ease,transform .18s ease;
-}
-.method-toggle[hidden]{display:none!important}
-.method-toggle svg{width:14px;height:14px;flex:none}
-.method-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
-.method-toggle:active{transform:scale(.96)}
-@media (hover:hover){.method-toggle:hover{opacity:.92}}
+.method-clip.is-expanded,.method-clip.is-short{max-height:none;overflow:visible}
+.method-clip.is-expanded::after,.method-clip.is-short::after{display:none}
+.method-clip.is-short{cursor:auto}
+.method-clip:focus-visible{outline-offset:4px}
 @media print{
-html.method-collapsible .method-clip{height:auto!important;overflow:visible}
-.method-blur-peek,.method-toggle{display:none!important}
+.method-clip{max-height:none!important;height:auto!important;overflow:visible}
+.method-clip::after{display:none}
 }
 footer{color:var(--muted);font-size:13px;padding:24px 0 0}
 footer a{color:var(--muted);text-underline-offset:3px}
@@ -644,8 +641,8 @@ html[data-hatch-size="watch_round"] .widget{padding:24px 34px}
 /* 机场卡片内容不可复制：左右滑动切换分类时手指划过卡片，
 不选中文字、不弹 iOS 长按复制菜单，卡内图标与访问链接不可拖拽。
 范围只限机场卡片（.card-wrap 与旧 .card）：搜索框输入仍可编辑复制，
-计算口径、弹窗、页脚等卡片外文字保持可复制。访问按钮与展开收起
-的点击不受影响，上下滚动照常。
+计算口径、弹窗、页脚等卡片外文字保持可复制。访问按钮点击与
+计算口径点文字展开收起不受影响，上下滚动照常。
 例外只有机场名称本身：恢复可选与长按复制菜单，方便复制名称
 去搜索；名称的选中手势由脚本兜底拦下误触的展开收起（见脚本
 防误触段），轻点名称仍照常展开。 */
@@ -664,7 +661,7 @@ cursor:text;
 }
 /* 过滤排序按钮、访问与评价按钮与「测我的机场」按钮上的文字不可复制：
 禁选中、禁长按菜单，按钮点击不受影响。 */
-.chip,.chip *,.unlock-menu,.unlock-menu *,.visit-btn,.visit-btn *,.review-btn,.review-btn *,.report-btn,.report-btn *,.test-airport-btn,.test-airport-btn *,.method-toggle,.method-toggle *{
+.chip,.chip *,.unlock-menu,.unlock-menu *,.visit-btn,.visit-btn *,.review-btn,.review-btn *,.report-btn,.report-btn *,.test-airport-btn,.test-airport-btn *{
 user-select:none;-webkit-user-select:none;
 -webkit-touch-callout:none;
 }
@@ -955,7 +952,7 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 .intro-card{animation:none}
 }
 </style>
-<noscript><style>.verdict .why{max-height:none;overflow:visible;cursor:auto}.verdict .why::after{display:none}</style></noscript>
+<noscript><style>.verdict .why,.method-clip{max-height:none;overflow:visible;cursor:auto}.verdict .why::after,.method-clip::after{display:none}</style></noscript>
 </head>
 <body>
 
@@ -2933,7 +2930,7 @@ var el=event.target;
 return !!(el&&typeof el.closest==="function"&&el.closest(selector));
 }
 var NAME=".card-wrap .rname,.card .airport-name";
-var NO_COPY_BTN=".chip,.unlock-menu,.visit-btn,.review-btn,.report-btn,.test-airport-btn,.method-toggle";
+var NO_COPY_BTN=".chip,.unlock-menu,.visit-btn,.review-btn,.report-btn,.test-airport-btn";
 ["contextmenu","selectstart","dragstart"].forEach(function(type){
 document.addEventListener(type,function(event){
 if(closest(event,NAME))return;
@@ -3307,14 +3304,14 @@ document.fonts.ready.then(scheduleRecalc);
 })();
 </script>
 <script>
-/* 计算口径截断展开：整体截断，不是分段落截断——整个计算
-口径可见区域只显示五行文字后截断（首组标题一行 + 正文四行），
-移动端与桌面端同一口径，末行静态轻微模糊加淡出作预览。
-滚动不触发展开，只点截断处唯一的展开按钮：点击后六组
-直接完整清晰显示，一次到位，不做模糊、透明度或高度渐变；
-展开后按钮变收起，点击直接回到整体五行预览，同样无渐变。
-窗口尺寸或字体变化时按当前宽度重算整体截断高度，已展开
-保持展开。无 JS 时不生成按钮，六组全部完整显示。
+/* 计算口径截断展开：与上方今日更新 / 今日异常同一套截段
+效果。CSS 默认整体截断为首组标题一行 + 正文四行、末行
+模糊淡出（见 .method-clip 样式），这里管展开收起与量准
+截断高度。展开方式是点击没被折叠隐藏的文字本身，没有
+按钮；展开后再点文字收回。选中文字或点正文里的链接不
+触发展开收起。全文在截断高度内已完整显示时解除截断与
+模糊、不再可点。窗口尺寸或字体变化时按当前宽度重算，
+已展开保持展开。无 JS 时 noscript 样式恢复完整显示。
 截断状态下被截掉部分的链接退出键盘顺序，展开后恢复；
 预览区文字仍可选中复制。 */
 (function(){
@@ -3323,25 +3320,8 @@ var clip=document.getElementById("methodClip");
 if(!clip)return;
 var inner=clip.querySelector(".method-clip-inner");
 if(!inner||!inner.querySelector(".method-group"))return;
-var CHEVRON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>';
-var peek=document.createElement("div");
-peek.className="method-blur-peek";
-peek.setAttribute("aria-hidden","true");
-clip.appendChild(peek);
-var btn=document.createElement("button");
-btn.type="button";
-btn.className="method-toggle";
-btn.hidden=true;
-btn.setAttribute("aria-expanded","false");
-btn.setAttribute("aria-controls",clip.id);
-btn.innerHTML='<span class="method-toggle-text">展开</span>'+CHEVRON;
-clip.parentNode.insertBefore(btn,clip.nextSibling);
-var label=btn.querySelector(".method-toggle-text");
 var expanded=false;
-btn.addEventListener("click",function(){
-expanded=!expanded;
-apply();
-});
+var collapsible=false;
 function previewHeight(){
 var lh=parseFloat(window.getComputedStyle(clip).lineHeight);
 if(isNaN(lh)||lh<=0)lh=22.4;
@@ -3351,7 +3331,8 @@ if(heading){
 var hs=window.getComputedStyle(heading);
 headBlock=heading.getBoundingClientRect().height+(parseFloat(hs.marginBottom)||0);
 }
-/* 整体五行：首组标题一行 + 正文四行，末行完整显示不半截。 */
+/* 整体五行：首组标题一行 + 正文四行，末行完整显示不半截，
+与上方说明四行、末行模糊同一口径。 */
 return Math.round(headBlock+lh*4);
 }
 function syncLinks(clipHeight){
@@ -3369,30 +3350,50 @@ link.removeAttribute("data-method-clipped");
 }
 function apply(){
 var budget=previewHeight();
-if(inner.scrollHeight<=budget+2){
+collapsible=inner.scrollHeight>budget+2;
+if(!collapsible){
 expanded=false;
-clip.classList.remove("is-collapsed","is-expanded");
-clip.style.height="auto";
-btn.hidden=true;
+clip.classList.remove("is-expanded");
+clip.classList.add("is-short");
+clip.style.height="";
+clip.style.maxHeight="";
+clip.removeAttribute("tabindex");
+clip.removeAttribute("role");
+clip.removeAttribute("aria-expanded");
+clip.removeAttribute("aria-label");
+clip.removeAttribute("title");
 syncLinks(null);
 return;
 }
-btn.hidden=false;
-btn.setAttribute("aria-expanded",expanded?"true":"false");
-btn.setAttribute("aria-label",(expanded?"收起":"展开")+"计算口径");
-if(label)label.textContent=expanded?"收起":"展开";
-if(expanded){
-clip.classList.remove("is-collapsed");
-clip.classList.add("is-expanded");
-clip.style.height="auto";
-syncLinks(null);
-}else{
-clip.classList.remove("is-expanded");
-clip.classList.add("is-collapsed");
-clip.style.height=budget+"px";
-syncLinks(budget);
+clip.classList.remove("is-short");
+clip.classList.toggle("is-expanded",expanded);
+clip.style.height=expanded?"":budget+"px";
+clip.style.maxHeight=expanded?"":budget+"px";
+clip.setAttribute("tabindex","0");
+clip.setAttribute("role","button");
+clip.setAttribute("aria-expanded",expanded?"true":"false");
+clip.setAttribute("aria-label",(expanded?"收起":"展开")+"计算口径");
+clip.setAttribute("title",(expanded?"点击收起":"点击展开")+"计算口径");
+syncLinks(expanded?null:budget);
 }
+function toggle(){
+if(!collapsible)return;
+expanded=!expanded;
+apply();
 }
+clip.addEventListener("click",function(event){
+if(event.target.closest("a"))return;
+var selection=window.getSelection?window.getSelection():null;
+if(selection&&selection.toString().trim())return;
+toggle();
+});
+clip.addEventListener("keydown",function(event){
+if(event.target.closest("a"))return;
+if(event.key==="Enter"||event.key===" "){
+event.preventDefault();
+toggle();
+}
+});
 var recalcTick=false;
 function scheduleRecalc(){
 if(recalcTick)return;
@@ -3407,9 +3408,6 @@ window.addEventListener("load",scheduleRecalc);
 if(document.fonts&&document.fonts.ready&&document.fonts.ready.then){
 document.fonts.ready.then(scheduleRecalc);
 }
-/* 先量好整体截断高度再启用样式，避免先闪完整内容。 */
-apply();
-document.documentElement.classList.add("method-collapsible");
 apply();
 })();
 </script>
