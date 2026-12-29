@@ -317,7 +317,8 @@ transition:opacity .18s ease,transform .18s ease;
 .chip:active{transform:scale(.97)}
 @media (hover:hover){
 .chip:hover{background:var(--surface2);color:var(--ink)}
-.chip.active:hover{color:var(--bg);opacity:.9}
+/* 已选中的过滤按钮 hover 时保持选中态原样，不变色、不淡出。 */
+.chip.active:hover{background:var(--ink);color:var(--bg);opacity:1}
 }
 /* 解锁按钮不直接排序：点击向下弹出服务菜单，未选中时箭头位
 显示 ▾ 提示可展开，选中后按钮显示服务名与方向箭头。 */
