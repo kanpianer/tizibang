@@ -560,7 +560,9 @@ dl.metrics{grid-template-columns:1fr 1fr;gap:16px}
 浏览器把 conic 严格裁到边框环带，中心保持半透明磨砂；不支持的
 浏览器中心改用与磨砂压在页面底上同色的实色面，避免 conic 扇形
 透过半透明中心透出来，环带几何与颜色两种情况完全一致。
-浅色模式白色压在浅底上看不见，已读段改用深色，算法不变。 */
+浅色模式白色压在浅底上看不见，已读段改用深色，算法不变。
+显示时机与主题切换按钮一致：初始隐藏，滑动网页时出现，
+停止滑动 2 秒后淡出，淡入淡出同为 .25s。 */
 .to-top{
 --progress:0deg;
 --progress-color:#141c24;
@@ -579,8 +581,8 @@ color:var(--ink);
 border:2px solid transparent;
 /* 只留外投影，不用内高光：内高光会在边框内侧再描一条弧线。 */
 box-shadow:var(--glass-shadow);
-padding:0;opacity:1;visibility:visible;pointer-events:auto;transform:translate3d(0,0,0);
-transition:opacity .2s ease,transform .2s ease;
+padding:0;opacity:0;pointer-events:none;transform:translateY(8px);
+transition:opacity .25s ease,transform .25s ease;
 }
 @media (prefers-color-scheme:dark){
 .to-top{--progress-color:#ffffff}
@@ -591,7 +593,7 @@ backdrop-filter:blur(20px) saturate(180%);
 -webkit-backdrop-filter:blur(20px) saturate(180%);
 }
 }
-.to-top.visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+.to-top.visible{opacity:1;pointer-events:auto;transform:translateY(0)}
 .to-top:active{transform:scale(.96)}
 @media (hover:hover){.to-top:hover{--to-top-face:var(--to-top-face-hover)}}
 @supports (background-clip:border-area){
@@ -2981,10 +2983,24 @@ if(closest(event,".review-btn,.report-btn"))event.stopPropagation();
 已读部分从正上方顶点开始顺时针直接变成白色，变色角度等于阅读进度
 （线性，不做平方根之类加速），读到底整圈白色；页首无白色段。
 边框环带由按钮背景层直接分段涂色（见 .to-top 注释），没有叠加层，
-这里只按进度改 --progress 角度。
+这里只按进度改 --progress 角度。显示时机与主题切换按钮
+一致：滑动时出现，停止滑动 2 秒后淡出，滑动中持续重置计时；
+键盘聚焦在按钮上时不消失。
 每帧核对一次滚动位置，宿主 WebView 吞掉 scroll 事件也不漏更新。 */
 var btn=document.getElementById("toTop");
 var lastWritten="";
+var lastTop=null;
+var hideTimer=0;
+function hideToTop(){
+if(btn.matches(":focus-visible"))return;
+btn.classList.remove("visible");
+if(document.activeElement===btn)btn.blur();
+}
+function showToTop(){
+btn.classList.add("visible");
+window.clearTimeout(hideTimer);
+hideTimer=window.setTimeout(hideToTop,2000);
+}
 function scrollTopNow(){
 var el=document.scrollingElement||document.documentElement;
 var vv=window.visualViewport?window.visualViewport.pageTop||0:0;
@@ -2992,7 +3008,8 @@ return Math.max(window.scrollY||0,el?el.scrollTop:0,document.body?document.body.
 }
 function update(){
 var top=scrollTopNow();
-btn.classList.toggle("visible",top>400);
+if(lastTop!==null&&top!==lastTop)showToTop();
+lastTop=top;
 var el=document.scrollingElement||document.documentElement;
 var max=Math.max(el?el.scrollHeight:0,document.body?document.body.scrollHeight:0)-window.innerHeight;
 var progress=max>0?Math.min(1,Math.max(0,top/max)):0;
@@ -3011,6 +3028,8 @@ window.requestAnimationFrame(syncLoop);
 document.addEventListener("scroll",update,{passive:true,capture:true});
 window.addEventListener("scroll",update,{passive:true});
 document.addEventListener("touchmove",update,{passive:true});
+document.addEventListener("touchmove",showToTop,{passive:true});
+window.addEventListener("wheel",showToTop,{passive:true});
 window.addEventListener("resize",update);
 if(window.visualViewport){
 window.visualViewport.addEventListener("scroll",update);
