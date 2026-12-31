@@ -975,9 +975,9 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 <div class="toc-bg-title" aria-hidden="true">梯子榜</div>
 <nav class="toc" aria-label="报告目录">
 <span class="toc-thumb" aria-hidden="true"></span>
-<a href="#stable">稳定之选</a>
 <a href="#cejichang">测机场</a>
 <a href="#greatfire">翻墙中心</a>
+<a href="#stable">稳定之选</a>
 </nav>
 <main class="wrap" id="main" tabindex="-1">
 
@@ -1001,39 +1001,6 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 <span class="sr-only" id="count" role="status" aria-live="polite" aria-atomic="true"></span>
 
 <div class="global-results" id="global-results" hidden aria-label="全局搜索结果"></div>
-
-<section class="panel" id="stable" tabindex="-1" aria-labelledby="stable-title">
-<div class="panel-head">
-<h2 id="stable-title">稳定之选 <span class="src">228 家统一判定</span></h2>
-<p class="lede">共 <span data-count="stable:total">—</span> 家达到入选标准，本榜一次只列 <span data-count="stable:shown">—</span> 家<span data-rest="stable:家"></span>。入选口径：只收测机场与翻墙中心双站都有数据、30 天存活率不低于 90%、测机场近 30 天测试与翻墙中心测试均不少于 2 次、且测机场存活、解锁、送中三项齐全者；单站机场不入选，强单站只在本榜之外各自榜内看。稳定分等于测机场榜分与翻墙中心榜分的平均，不再另设一套权重，在线快照、海外速度延迟、IP 风险、测试次数都不重复计分。短板照样标注。</p>
-</div>
-<div class="accumulating"><strong>历史积累中。</strong>目前 19&nbsp;天快照，判定用两站已有历史窗口（测机场 30 天存活率 / 翻墙中心 60 天中国大陆用户实测）。</div>
-<h3 class="subhead">共 <span data-count="stable:total">—</span> 家达标 · 本榜只列 <span data-count="stable:shown">—</span> 家<span data-rest="stable:家:dot"></span></h3>
-<div class="toolbar" data-pool="stable-cards">
-<form class="search" role="search">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-<label class="sr-only" for="search-stable-cards">全局搜索机场名称</label>
-<input type="search" class="search-input" id="search-stable-cards" name="airport-search-stable-cards" inputmode="search" enterkeyhint="search" placeholder="全局搜索机场，例如 E-IX、MESL、白月光…" autocomplete="off" spellcheck="false" />
-<button type="button" class="search-clear" aria-label="清除搜索" title="清除搜索" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-</form>
-<div class="chips" role="group" aria-label="稳定之选按测试项排序">
-<button type="button" class="chip active" data-sort="score" data-label="稳定分" aria-pressed="true" aria-label="按稳定分排序，当前从高到低，再点切换为从低到高">稳定分<span class="sort-arrow" aria-hidden="true">↓</span></button>
-<button type="button" class="chip" data-sort="online" data-label="在线率" aria-pressed="false" aria-label="按在线率排序，从高到低">在线<span class="sort-arrow" aria-hidden="true"></span></button>
-<button type="button" class="chip" data-sort="latency" data-label="延迟" aria-pressed="false" aria-label="按延迟排序，从低到高">延迟<span class="sort-arrow" aria-hidden="true"></span></button>
-<button type="button" class="chip" data-sort="stability" data-label="稳定性" aria-pressed="false" aria-label="按稳定性排序，从高到低">稳定<span class="sort-arrow" aria-hidden="true"></span></button>
-<button type="button" class="chip chip-unlock" data-sort="unlock" data-label="解锁" aria-pressed="false" aria-haspopup="menu" aria-expanded="false" aria-label="选择解锁服务，按解锁率排序"><span class="chip-label">解锁</span><span class="sort-arrow" aria-hidden="true">▾</span></button>
-<button type="button" class="chip" data-sort="sendChina" data-label="送中率" aria-pressed="false" aria-label="按送中率排序，从低到高">送中<span class="sort-arrow" aria-hidden="true"></span></button>
-<button type="button" class="chip" data-sort="speed" data-label="速度" aria-pressed="false" aria-label="按速度排序，从高到低">速度<span class="sort-arrow" aria-hidden="true"></span></button>
-<button type="button" class="chip" data-sort="age" data-label="成立时长" aria-pressed="false" aria-label="按成立时长排序，从长到短">时长<span class="sort-arrow" aria-hidden="true"></span></button>
-<button type="button" class="chip" data-sort="tests" data-label="测试次数" aria-pressed="false" aria-label="按测试次数排序，从高到低">测试<span class="sort-arrow" aria-hidden="true"></span></button>
-</div>
-</div>
-<div id="stable-cards"></div>
-<div class="empty" hidden>
-<p>没有符合当前搜索的机场。清空搜索词再看。</p>
-<button type="button" class="clear-filter">清空搜索</button>
-</div>
-</section>
 
 <section class="panel" id="cejichang" tabindex="-1" aria-labelledby="cejichang-title">
 <div class="panel-head">
@@ -1103,6 +1070,39 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 </div>
 </section>
 
+<section class="panel" id="stable" tabindex="-1" aria-labelledby="stable-title">
+<div class="panel-head">
+<h2 id="stable-title">稳定之选 <span class="src">228 家统一判定</span></h2>
+<p class="lede">共 <span data-count="stable:total">—</span> 家达到入选标准，本榜一次只列 <span data-count="stable:shown">—</span> 家<span data-rest="stable:家"></span>。入选口径：只收测机场与翻墙中心双站都有数据、30 天存活率不低于 90%、测机场近 30 天测试与翻墙中心测试均不少于 2 次、且测机场存活、解锁、送中三项齐全者；单站机场不入选，强单站只在本榜之外各自榜内看。稳定分等于测机场榜分与翻墙中心榜分的平均，不再另设一套权重，在线快照、海外速度延迟、IP 风险、测试次数都不重复计分。短板照样标注。</p>
+</div>
+<div class="accumulating"><strong>历史积累中。</strong>目前 19&nbsp;天快照，判定用两站已有历史窗口（测机场 30 天存活率 / 翻墙中心 60 天中国大陆用户实测）。</div>
+<h3 class="subhead">共 <span data-count="stable:total">—</span> 家达标 · 本榜只列 <span data-count="stable:shown">—</span> 家<span data-rest="stable:家:dot"></span></h3>
+<div class="toolbar" data-pool="stable-cards">
+<form class="search" role="search">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<label class="sr-only" for="search-stable-cards">全局搜索机场名称</label>
+<input type="search" class="search-input" id="search-stable-cards" name="airport-search-stable-cards" inputmode="search" enterkeyhint="search" placeholder="全局搜索机场，例如 E-IX、MESL、白月光…" autocomplete="off" spellcheck="false" />
+<button type="button" class="search-clear" aria-label="清除搜索" title="清除搜索" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</form>
+<div class="chips" role="group" aria-label="稳定之选按测试项排序">
+<button type="button" class="chip active" data-sort="score" data-label="稳定分" aria-pressed="true" aria-label="按稳定分排序，当前从高到低，再点切换为从低到高">稳定分<span class="sort-arrow" aria-hidden="true">↓</span></button>
+<button type="button" class="chip" data-sort="online" data-label="在线率" aria-pressed="false" aria-label="按在线率排序，从高到低">在线<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="latency" data-label="延迟" aria-pressed="false" aria-label="按延迟排序，从低到高">延迟<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="stability" data-label="稳定性" aria-pressed="false" aria-label="按稳定性排序，从高到低">稳定<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip chip-unlock" data-sort="unlock" data-label="解锁" aria-pressed="false" aria-haspopup="menu" aria-expanded="false" aria-label="选择解锁服务，按解锁率排序"><span class="chip-label">解锁</span><span class="sort-arrow" aria-hidden="true">▾</span></button>
+<button type="button" class="chip" data-sort="sendChina" data-label="送中率" aria-pressed="false" aria-label="按送中率排序，从低到高">送中<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="speed" data-label="速度" aria-pressed="false" aria-label="按速度排序，从高到低">速度<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="age" data-label="成立时长" aria-pressed="false" aria-label="按成立时长排序，从长到短">时长<span class="sort-arrow" aria-hidden="true"></span></button>
+<button type="button" class="chip" data-sort="tests" data-label="测试次数" aria-pressed="false" aria-label="按测试次数排序，从高到低">测试<span class="sort-arrow" aria-hidden="true"></span></button>
+</div>
+</div>
+<div id="stable-cards"></div>
+<div class="empty" hidden>
+<p>没有符合当前搜索的机场。清空搜索词再看。</p>
+<button type="button" class="clear-filter">清空搜索</button>
+</div>
+</section>
+
 <section class="method" aria-labelledby="method-title">
 <h2 id="method-title">计算口径</h2>
 <div class="method-clip" id="methodClip">
@@ -1158,7 +1158,7 @@ html[data-hatch-view="widget"] .intro-overlay{display:none}
 <ul>
 <li>查询顺序：一先查家宽导航仓库 <a href="https://github.com/kanpianer/jk.bxkp.org" target="_blank" rel="noopener" translate="no">kanpianer/jk.bxkp.org</a> 的 links-map.json，按名称匹配，访问链接用 <a href="https://jiakuan.link" target="_blank" rel="noopener" translate="no">jiakuan.link</a> 加条目 slug；二查书签；三上网核对各家永久官网。</li>
 <li>名称相近不能确认同一家的不配；核不准或找不到的保持灰色，不可点击。</li>
-<li>nano、Kitty Network、赔钱机场、CokeCloud、一元中转五家的访问链接为 tz 指定的注册链接（含邀请码）；NIVA Network 访问链接用家宽导航链接。</li>
+<li>nano、赔钱机场、CokeCloud、一元中转四家的访问链接为 tz 指定的注册链接（含邀请码）；Kitty Network、NIVA Network 访问链接用家宽导航链接。</li>
 </ul>
 </div>
 <div class="method-group">
@@ -1691,12 +1691,11 @@ ghelper.net（Chrome 应用商店登记网站一致）。
 （原 https://www.cocoduck.site/）。三榜同名卡片共用本表。 */
 /* 2026-12-24 tz 指定访问链接（aff 注册链接，含邀请码，逐字使用）：
 nano https://edu.uodoo.bid/auth/register?code=UmWrD7My、
-Kitty Network https://kitty.fo/register?invite=EPQKVQ9Q、
 赔钱机场 https://pqjc.site/register?code=ol6L2FsW&cover=sfw、
 CokeCloud https://cokecloud.net/#/register?code=8ieNOM3C、
 一元中转 https://wwfe.yyzz.club/#/register?code=mvNWWiAw。
-这五条是 tz 本人给的 aff 链接，例外于去邀请码规则，不要剥掉邀请码；
-日报更新沿用本表这五条，不要被家宽导航仓库匹配、书签或官网核对覆盖回旧链接。
+这四条是 tz 本人给的 aff 链接，例外于去邀请码规则，不要剥掉邀请码；
+日报更新沿用本表这四条，不要被家宽导航仓库匹配、书签或官网核对覆盖回旧链接。
 同日 tz 确认测机场的 NIVA 与 NIVA Network 是同一家：已合并为一家，
 显示名 NIVA Network，访问链接用 jiakuan 链接 https://jiakuan.link/niva；
 日报不要再拆成两家，原 NIVA 的 niva.lol 链接已移除。 */
@@ -1737,10 +1736,10 @@ var VISIT_LINKS={
 "猫猫云":"https://jiakuan.link/mmy",
 "魔戒":"https://mojie.app/",
 "灯塔加速器":"https://www.dengta12.com/",
-"Kitty Network":"https://kitty.fo/register?invite=EPQKVQ9Q",
+"Kitty Network":"https://jiakuan.link/kn",
 "鹿语云":"https://luyuyun.com/",
 "一元机场":"https://cloud.xn--4gq62f52gdss.asia/",
-"YkkCloud":"https://panel.ykkk.best/",
+"YkkCloud":"https://jiakuan.link/ykk",
 "FlyBit":"https://www.fastfastfast.buzz/",
 "GW树洞":"https://helloshudong.com/",
 "WgetCloud":"http://wgetcloud.ltd/",
@@ -2175,9 +2174,9 @@ return {a:a,metrics:stableMetrics(a),comp:comp,mode:"stable",index:i,reason:stab
 });
 })();
 var POOLS=[
-{id:"stable",label:"稳定之选",mount:"stable-cards",mode:"stable",defaultOpen:0,allowed:ALL_SORT_KEYS,sort:{key:"score",dir:"desc"},unlock:{service:null,dir:"desc"},items:stablePassItems},
 {id:"cejichang",label:"测机场",mount:"cejichang-cards",mode:"ce",defaultOpen:0,allowed:CE_SORT_KEYS,sort:{key:"score",dir:"desc"},unlock:{service:null,dir:"desc"},items:ceItems},
-{id:"greatfire",label:"翻墙中心",mount:"greatfire-cards",mode:"gf",defaultOpen:0,allowed:["score","latency","stability","speed","age","tests"],sort:{key:"score",dir:"desc"},items:gfItems}
+{id:"greatfire",label:"翻墙中心",mount:"greatfire-cards",mode:"gf",defaultOpen:0,allowed:["score","latency","stability","speed","age","tests"],sort:{key:"score",dir:"desc"},items:gfItems},
+{id:"stable",label:"稳定之选",mount:"stable-cards",mode:"stable",defaultOpen:0,allowed:ALL_SORT_KEYS,sort:{key:"score",dir:"desc"},unlock:{service:null,dir:"desc"},items:stablePassItems}
 ];
 var poolByMount={};
 POOLS.forEach(function(pool){poolByMount[pool.mount]=pool;});
@@ -2287,7 +2286,7 @@ var q=currentQuery();
 POOLS.forEach(function(pool){renderPool(pool,q);});
 if(!q)countEl.textContent="";
 }
-/* 全局结果：三组依次为稳定之选、测机场、翻墙中心，
+/* 全局结果：三组依次为测机场、翻墙中心、稳定之选，
 每组在完整候选池里匹配、按该板块当前排序排列、全部显示；
 名次显示该家在所属榜完整候选池中的实际排名（见 rankedPool），
 不按搜索匹配结果重新从 1 编号，结果顺序仍按实际名次先后。
@@ -2644,12 +2643,12 @@ links[a.getAttribute("href").slice(1)]=a;
 });
 var tocNav=document.querySelector("nav.toc");
 var tocThumb=tocNav?tocNav.querySelector(".toc-thumb"):null;
-/* 分类顺序固定：稳定之选 → 测机场 → 翻墙中心。当前分类只认这个
+/* 分类顺序固定：测机场 → 翻墙中心 → 稳定之选。当前分类只认这个
 显式状态，不按滚动位置推算：页面顶部（标题区）推算会得到「无分类」，
 搜索筛选后板块变短时推算又可能跨过相邻分类，都会造成停住或跳切。
 高亮、滑块、点按钮、滑动切换、手动滚动的观察器都只经 setActiveLink
 更新这一个状态，保证四者永远一致。 */
-var categoryOrder=["stable","cejichang","greatfire"];
+var categoryOrder=["cejichang","greatfire","stable"];
 var currentCategoryIndex=0;
 var suppressObserverUntil=0;
 var thumbX=null,thumbTimer=null;
@@ -2714,8 +2713,8 @@ var sec=document.getElementById(id);
 if(sec)observer.observe(sec);
 });
 }
-/* 初始分类：地址带分类锚点就用它，否则停在最左侧的稳定之选，
-高亮与滑块从一开始就落位，第一次左滑必然进测机场。 */
+/* 初始分类：地址带分类锚点就用它，否则停在最左侧的测机场，
+高亮与滑块从一开始就落位，第一次左滑必然进翻墙中心。 */
 var initialCategory=window.location.hash.slice(1);
 setActiveLink(categoryOrder.indexOf(initialCategory)!==-1?initialCategory:categoryOrder[0],false);
 
@@ -2771,8 +2770,8 @@ if(order.indexOf(id)!==-1)switchTo(id,false,false);
 /* 左右滑动切换分类，方向严格按手指移动方向：
 手指在页面中向左滑（dx<0）→ 切到当前分类右侧相邻的下一个分类；
 手指在页面中向右滑（dx>0）→ 切到当前分类左侧相邻的上一个分类。
-顺序固定稳定之选、测机场、翻墙中心；一次滑动只走一步，
-最左侧右滑停在稳定之选，最右侧左滑停在翻墙中心，不循环。
+顺序固定测机场、翻墙中心、稳定之选；一次滑动只走一步，
+最左侧右滑停在测机场，最右侧左滑停在稳定之选，不循环。
 竖向滚动（纵向位移占主导）不触发；搜索框等输入区域内滑动不触发；
 过滤部件（.toolbar，含搜索框、清除 X 与横滑排序行）内起手也不触发，
 横滑只滚排序按钮行，操作搜索框和点清除按钮都不切分类；
