@@ -46,7 +46,7 @@
 
 每家新收录机场逐家核查，日报报告核查结果：
 
-1. 访问链接三步查：先家宽导航仓库 `kanpianer/jk.bxkp.org` 根目录 `links-map.json` 按名称匹配，访问链接用 `jiakuan.link/<slug>`；再书签；最后上网核实永久官网，实际打开验证落点与页面品牌，搜索摘要不算核实。去掉邀请码与注册参数，不优先 dashboard 或登录页，无可靠链接灰色禁用，不放假链接。维护者指定的四家 aff 注册链接含邀请码逐字保留，日报沿用不剥码、不被链接查询覆盖：nano、赔钱机场、CokeCloud、一元中转，完整链接见面板源码 `VISIT_LINKS`。Kitty Network 访问链接为 https://jiakuan.link/kn，YkkCloud 访问链接为 https://jiakuan.link/ykk。
+1. 访问链接三步查：先家宽导航仓库 `kanpianer/jk.bxkp.org` 根目录 `links-map.json` 按名称匹配，访问链接用 `jiakuan.link/<slug>`；再书签；最后上网核实永久官网，实际打开验证落点与页面品牌，搜索摘要不算核实。去掉邀请码与注册参数，不优先 dashboard 或登录页，无可靠链接灰色禁用，不放假链接。维护者指定的四家 aff 注册链接含邀请码逐字保留，日报沿用不剥码、不被链接查询覆盖：nano、赔钱机场、CokeCloud、一元中转，完整链接见面板源码 `VISIT_LINKS`。Kitty Network 访问链接为 https://jiakuan.link/kn，YkkCloud 访问链接为 https://jiakuan.link/ykk。一分机场访问链接为 https://jiakuan.link/yfjc，良心云访问链接为 https://jiakuan.link/lxy，一元机场访问链接为 https://jiakuan.link/yy。
 2. 成立时长按上述四步顺序查，报告依据类型。
 3. 评价按上述仓库数据匹配，报告有无。
 4. 测试报告地址逐家真实核实 slug，不猜。翻墙中心 `cc.greatfire.org/zh/provider/<slug>`，测机场 `cejichang.com/airports/<slug>`。单站另一来源及测机场未认证无详情页，按钮灰色禁用。
